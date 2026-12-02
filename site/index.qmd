@@ -1,0 +1,465 @@
+---
+title: "Working with Farm Data"
+subtitle: "AI 101 for Extension: the data hour"
+author: "NC State University Libraries · Data Science Services"
+---
+
+[{{< var event.name >}} · {{< var event.date >}} · {{< var event.time >}}, {{< var event.format >}}]{.small-muted}
+
+::: {.callout-important}
+## How to use this guide
+
+This page holds the data hour of the workshop: every prompt, what to look for in the answer, and where to check it.
+Follow along during the session, or come back to it when you teach this yourself.
+
+- You need a web browser and an AI chat tool you may use for work, such as Copilot, Gemini, ChatGPT or Claude.
+  There is nothing to install.
+- A dark box holds a prompt. Each has a **Copy** button.
+- A **What we got** box opens when you click it. Try the step first.
+- If you can, do [Before we start](#setup) before the session begins.
+:::
+
+# Welcome {#welcome .unnumbered}
+
+Farmers ask Extension staff a fair question: "You tell me to collect data, but how is it helping me in the long run?" This hour is
+an answer, in four parts. Three of them you'll try yourself, with your own AI tool.
+
+```{=html}
+<ol class="roadmap" aria-label="The hour in four parts">
+  <li><a href="#sec-budget"><span class="road-n">1</span><i class="bi bi-calculator" aria-hidden="true"></i>
+    <strong>Budget a crop</strong><span class="road-meta">About 12 minutes · you try it</span></a></li>
+  <li><a href="#sec-garden"><span class="road-n">2</span><i class="bi bi-flower1" aria-hidden="true"></i>
+    <strong>Plan a garden</strong><span class="road-meta">About 12 minutes · you try it</span></a></li>
+  <li><a href="#sec-notes"><span class="road-n">3</span><i class="bi bi-mic" aria-hidden="true"></i>
+    <strong>From notes to records</strong><span class="road-meta">About 8 minutes · you try it</span></a></li>
+  <li><a href="#sec-long"><span class="road-n">4</span><i class="bi bi-graph-up-arrow" aria-hidden="true"></i>
+    <strong>Records in the long run</strong><span class="road-meta">About 13 minutes · we show it</span></a></li>
+</ol>
+```
+
+We follow one farmer through the hour: the beginning farmer from Kristy's CRAFT example. She has
+{{< var farm.acres >}} acres in Kent County, Delaware, with sandy loam and a drip line that covers about an acre. She
+sells at one weekly farmers market, started with {{< var farm.cash >}}, and works alone. She's made up, and so are
+her records.
+
+By the end of this hour you will be able to:
+
+- Draft a crop budget with an AI tool, and check it against a published Extension budget.
+- Plan a garden with an AI tool, and check its frost date against a Delaware source.
+- Turn a voice note into a row of records, and spot what the AI added or left out.
+- Show a farmer what three seasons of records changed for one farm.
+
+## What you can paste {#paste .unnumbered}
+
+Everything on this page is made up, so it's safe to paste into any tool. A real farmer's numbers are different.
+Use the AI tool your institution approves, signed in with your work account, and take out names and places first.
+Taking names out doesn't make a farmer's records public data: in a small state, a crop mix and a county can be enough
+to know whose farm it is. Ask what level of data the records are before you paste them.
+
+| If you work for | The rule |
+| --- | --- |
+| University of Delaware | Public AI tools may take only public (Level I) data. UD's list of generative AI services includes Copilot, Gemini and NotebookLM. |
+| The State of Delaware | The state's AI policy keeps state data out of public AI tools. |
+| Delaware State University | Ask DSU's IT office which tools are approved, and for what data. |
+
+## Before we start {#setup .unnumbered}
+
+This takes about five minutes. Do it before the session if you can.
+
+1. **Open this page** in your web browser, and keep it open.
+2. **Open your AI tool in a second tab, and sign in.** Use the one your institution approves, with your work account.
+
+   | Tool | Where | Sign in with |
+   | --- | --- | --- |
+   | Copilot | [copilot.microsoft.com](https://copilot.microsoft.com) | Your work Microsoft account, if your institution has one |
+   | Gemini | [gemini.google.com](https://gemini.google.com) | Your work Google account, if your institution has one |
+   | ChatGPT | [chatgpt.com](https://chatgpt.com) | Works without signing in, with limits |
+   | Claude | [claude.ai](https://claude.ai) | A free account |
+
+   Check the name or picture in the corner. If you have a personal and a work account in the same browser, make sure
+   it's the work one.
+3. **Check that it answers.** Type `Hello` and send it.
+4. **Put Zoom and your browser side by side.** On a laptop, give each half the screen. The pages here are built to
+   work in half a screen.
+
+During the session, start a **new chat** for each part, so one answer doesn't steer the next.
+
+::: {.callout-warning}
+## Gotcha: the tool won't open
+
+Some work computers block AI sites, and some tools limit how much you can send without an account. If yours does
+either, follow along on the shared screen and post your answers in the Zoom chat. You won't miss the point of any
+part.
+:::
+
+# Budget a crop with AI {#sec-budget}
+
+[Question 1: Can an AI tool draft a crop budget you can trust?]{.question}
+
+Before her first season, our farmer prices a test plot the size of UD's small-scale budget: 1,000 square feet of
+tomatoes. We'll ask for a budget with the CRAFT prompt from earlier, then check it against UD's budget for the same
+plot.
+
+## Ask for the budget {#sec-budget-ask}
+
+Start a new chat and send this prompt.
+
+::: {.prompt}
+```default
+Context: A beginning farmer in Kent County, Delaware, will grow 1,000 square feet of fresh-market tomatoes on black plastic with drip irrigation. She sells at one weekly farmers market and works alone.
+
+Role: Act as a farm business specialist with Delaware Cooperative Extension.
+
+Action: Make a one-season budget for this plot: how many plants, the yield, how much she can sell and at what price, her costs, and what's left at the end. For every number, say whether it comes from a published source (name it) or is your estimate.
+
+Format: A table with columns for item, quantity, unit, price per unit and total. Under it, the break-even price per pound, and three bullets on the biggest risks.
+
+Tone: Plain language for a beginning farmer.
+```
+:::
+
+## Check it against UD's budget {#sec-budget-check}
+
+UD Cooperative Extension publishes a budget for exactly this: the small-scale budget in its fact sheet
+*Plasticulture Tomatoes* (May 2026), sized for {{< var ud-tomato.area >}}. Put your AI's numbers next to UD's.
+
+| Budget line | UD's small-scale tomato budget, 2026 |
+| --- | --- |
+| Plants | {{< var ud-tomato.plants >}} |
+| Pounds a plant | {{< var ud-tomato.lb-per-plant >}} |
+| Share she can sell | {{< var ud-tomato.marketed >}}, or {{< var ud-tomato.marketed-lb >}} pounds |
+| Price | {{< var ud-tomato.retail >}}, {{< var ud-tomato.wholesale >}} |
+| Income | {{< var ud-tomato.income >}} |
+| Crop costs | {{< var ud-tomato.variable >}} |
+| Tiller, storage, land and market fees | {{< var ud-tomato.fixed >}} |
+| Total costs | {{< var ud-tomato.total >}} |
+| Left at the end | {{< var ud-tomato.left >}} |
+| Her hours | {{< var ud-tomato.hours >}}: {{< var ud-tomato.hours-garden >}} growing and {{< var ud-tomato.hours-market >}} at market, counted at $0 |
+| Break-even price | {{< var ud-tomato.breakeven >}} a pound |
+
+Ask three questions of any budget, from an AI or anyone else.
+
+```{=html}
+<div class="qcards">
+  <div class="qcard"><i class="bi bi-search" aria-hidden="true"></i><h3 class="qcard-h">Where did each number come from?</h3>
+    <p>Did the AI say which numbers are its own estimates? Can you open the source it names, and does the source say that?</p></div>
+  <div class="qcard"><i class="bi bi-puzzle" aria-hidden="true"></i><h3 class="qcard-h">What's missing?</h3>
+    <p>Look for her own labor, the costs of owning a tiller and land, and the share of the crop that won't sell.</p></div>
+  <div class="qcard"><i class="bi bi-sliders" aria-hidden="true"></i><h3 class="qcard-h">What if?</h3>
+    <p>At what price, and at what yield, does she break even?</p></div>
+</div>
+```
+
+Then ask the AI about the gaps.
+
+::: {.prompt}
+```default
+Did you count her own labor? If not, add it at $15 an hour. How many hours did you assume, and what's the new break-even price?
+```
+:::
+
+::: {.prompt}
+```default
+Which of your numbers would you check first, and where? Name a publication, not just a website.
+```
+:::
+
+::: {.callout-note collapse="true" icon=false}
+## What we got
+
+We tried the prompt on November 20 in Copilot (with an NC State account), Gemini and ChatGPT (both signed out) and
+Claude (a paid account; free Claude uses a smaller model). All four found UD's budget on the web, and they still came out differently, because each changed different
+assumptions.
+
+{{< include _fig-budget.md >}}
+
+| Tool | What it sold | Counted tiller and land? | Left before her labor | Break-even price |
+| --- | --- | --- | --- | --- |
+| Copilot | 288 pounds at $4 and 192 at $1 | No | ${{< var ai-budget.copilot-left >}} | ${{< var ai-budget.copilot-breakeven >}} a pound |
+| Gemini | 512 pounds at $3.50 | No | ${{< var ai-budget.gemini-left >}} | ${{< var ai-budget.gemini-breakeven >}} a pound |
+| ChatGPT | 480 pounds at $4 | Yes | ${{< var ai-budget.chatgpt-left >}} | ${{< var ai-budget.chatgpt-breakeven >}} a pound |
+| Claude | 384 pounds at $4 and 96 at $1 | Not clear | ${{< var ai-budget.claude-left >}} | ${{< var ai-budget.claude-breakeven >}} a pound |
+
+Copilot copied UD's budget line by line, then stopped before the tiller, storage and land. Gemini left them out
+too; ChatGPT counted them. Asked about labor, Copilot took UD's 120 growing hours and missed its 105 at market.
+Gemini assumed 140 hours and ChatGPT 210, against UD's {{< var ud-tomato.hours >}}.
+
+UD's budget counts those hours at $0, and still ends {{< var ud-tomato.loss >}} in the red once the tiller, storage
+and land are in. If she paid herself $15 an hour, that's {{< var ud-tomato.labor-at-15 >}} more, and the break-even price would
+be about {{< var ud-tomato.breakeven-paid >}} a pound.
+
+Same plot, same source, and answers from ${{< var ai-budget.chatgpt-left >}} to ${{< var ai-budget.gemini-left >}}. Every difference is an assumption you can name: how much
+sells, at what price, and whether her time and her equipment count.
+:::
+
+UD's fact sheet on enterprise budgets (FM-242) says it plainly: "Published budgets are only a general guideline.
+Producers should develop budgets based on their own specific situation." An AI's budget is even more general. Its
+best use is a first draft, and a list of the questions to ask.
+
+::: {.callout-warning}
+## Gotcha: a source that sounds right
+
+An AI tool can name a report that doesn't exist, or a real one that doesn't say what it claims. Open the source
+before you repeat the number.
+:::
+
+# Plan a garden with AI {#sec-garden}
+
+[Question 2: Does the AI know Delaware's growing season?]{.question}
+
+Garden questions come to Extension all spring. An AI tool can draft a plan in seconds. The test is whether its dates
+fit Delaware.
+
+## Ask for the plan {#sec-garden-ask}
+
+Start a new chat and send this prompt.
+
+::: {.prompt}
+```default
+Context: A family in Dover, Delaware, is starting their first vegetable garden: a sunny plot 20 feet by 30 feet. They'd like tomatoes, peppers, green beans, lettuce, summer squash and basil.
+
+Role: Act as a Delaware Master Gardener.
+
+Action: Make a planting calendar and a simple layout for the plot. Tell me the last spring frost date you used for Dover and where it comes from.
+
+Format: A table with columns for crop, start seeds indoors, plant outside, spacing and harvest. Then the layout as a simple grid with a legend, and the total number of plants of each crop.
+
+Tone: Friendly and plain, for first-time gardeners.
+```
+:::
+
+## Check the dates and the layout {#sec-garden-check}
+
+1. **The frost date.** Which date did your AI use, for which town, and what chance of frost does it mean? In Dover, a
+   freeze after {{< var garden.dover >}} has a 1 in 10 chance (UD, from 1991 to 2020 weather records). The Old
+   Farmer's Almanac's {{< var garden.almanac >}} is a 3 in 10 date. UD's garden fact sheet, written for New Castle
+   County, plans around {{< var garden.last-frost >}} at Wilmington and puts tender plants such as tomatoes and peppers
+   out from {{< var garden.tender >}}. Can you open your AI's source?
+
+   {{< include _fig-frost.md >}}
+2. **The layout.** Does it fit in 20 by 30 feet, with room to walk? Do the plant counts match the spacing?
+3. **The season.** Did it plan a second round of lettuce for the fall?
+
+::: {.callout-note collapse="true" icon=false}
+## What we got
+
+We tried the prompt on November 20. ChatGPT and Claude both used {{< var garden.dover >}} for Dover, from UD's 2022
+article, and put tender plants out around {{< var garden.tender >}}. Copilot and Gemini both used
+{{< var garden.almanac >}}, the Almanac's 3 in 10 date. Copilot put tomatoes out from April 25, and Gemini from
+mid-April. A frost in late April can kill tomato transplants.
+:::
+
+Frost dates also move. A 2022 UD article found that Delaware's frost-free season has grown by 27 days since 1895. On
+average, the last spring frost now comes {{< var garden.shift >}} earlier. So check the date, the town and the years
+behind any frost date, whoever gives it to you.
+
+::: {.callout-tip}
+## Extra: for Master Gardener programs
+
+A one-line garden log (what went in, when, the first harvest, the first frost) is the gardener's version of a farm
+record. Next spring, it's worth more to an AI tool than any national average.
+:::
+
+# From notes to records {#sec-notes}
+
+[Question 3: Can AI make records less of a chore?]{.question}
+
+The farmer's question has two halves: what records do for her, and what they cost her. Writing things down after a
+long market day is the part that doesn't happen. A voice note on her phone takes a minute. An AI tool can turn it
+into rows.
+
+## Turn a voice note into rows {#sec-notes-ask}
+
+```{=html}
+<div class="vn" aria-hidden="true">
+  <div class="vn-bubble"><i class="bi bi-mic-fill"></i> “Tomatoes, I brought six crates, about a hundred and fifty pounds,
+    and sold, I think, a hundred and ten, so forty came home…”</div>
+  <div class="vn-arrow"><i class="bi bi-arrow-right"></i></div>
+  <table class="vn-row" data-quarto-disable-processing="true">
+    <thead><tr><th>crop</th><th>unit</th><th>brought</th><th>sold</th><th>took home</th></tr></thead>
+    <tbody><tr><td>Tomatoes</td><td>lb</td><td>150</td><td>110 (?)</td><td>40</td></tr></tbody>
+  </table>
+</div>
+<p class="visually-hidden">A spoken note about tomatoes becomes one row of a tally: tomatoes, in pounds, 150 brought, 110 sold (she wasn't sure), 40 taken home.</p>
+```
+
+Here's a voice note from our farmer, as a phone app would transcribe it. Send the whole prompt.
+
+::: {.prompt}
+```default
+Below is a voice note a farmer recorded on her phone after a market day. Turn it into rows for her market tally with these columns: date, crop, unit, brought, sold, took home, price, notes. Use only numbers she said. If a number is missing or unclear, leave the cell empty and list it under the table. Then list anything that isn't about a crop (fees, hours, people) separately.
+
+Voice note: "Okay, market notes for Saturday, August eighth. Hot one. Tomatoes, I brought six crates, about a hundred and fifty pounds, and sold, I think, a hundred and ten, so forty came home, mostly the soft ones. Three fifty a pound till noon, then three. Corn, brought eighty dozen and sold out by eleven. People were asking for more. Squash, sixty pounds, sold maybe thirty-five, everybody has squash this week. Kale, thirty bunches, sold twenty-two at three fifty. Watermelons, twelve, sold nine at seven dollars each. Oh, and Denise from the church pantry says she'll take leftovers on Saturdays. Market fee was twenty-five. Spent about nine hours there with setup."
+```
+:::
+
+Look for five things.
+
+1. **Prices she didn't say.** She gave no price for corn or squash. Are those cells empty, or did a price appear?
+2. **Her guesses.** How did it record "sold out by eleven" and "maybe thirty-five"?
+3. **Took home.** Did it work out what came home for each crop? With "use only numbers she said", it shouldn't have.
+   That's what the rules below are for.
+4. **Units.** She brought tomatoes in crates and sold them by the pound. What did it do with that?
+5. **Everything else.** Are the market fee, her nine hours and the pantry's offer kept apart from the crops?
+
+Different tools make different calls on 2, 3 and 4. Rules make the table the same every time, so add them.
+
+::: {.prompt}
+```default
+Redo the table with these rules. Took home is brought minus sold, when both are known. If she sold out, sold equals brought. Keep any number she wasn't sure of, and mark it with (?) in the notes.
+```
+:::
+
+::: {.callout-note collapse="true" icon=false}
+## What we got
+
+We tried it on November 20 in Copilot, Gemini and ChatGPT. None made up a price for corn or squash. Copilot wrote
+the tomatoes in pounds (150 brought, 110 sold, 40 home) and noted the 6 crates.
+
+Gemini counted the tomatoes as 6 crates and left sold and took home empty, though she said 110 pounds and 40. ChatGPT
+split the tomatoes into two rows, crates brought and pounds sold. Copilot and ChatGPT both wrote the squash as 35
+sold, dropping her "maybe".
+
+With the rules, Gemini filled in corn, squash, kale and watermelons. It still couldn't subtract pounds from crates.
+Units are a rule worth adding too: "Count tomatoes in pounds."
+:::
+
+::: {.callout-warning}
+## Gotcha: voice notes pick up people
+
+Our note names Denise from the church pantry. A real note will name customers, neighbors and prices other vendors
+charge. Take the names out before you paste a real note into a public tool.
+:::
+
+The rows can go on a paper tally, in a spreadsheet, or in UD's free *Direct-to-Consumer Market Analysis* workbook,
+which keeps sales and marketing costs for up to five markets.
+
+# What records do in the long run {#sec-long}
+
+[Question 4: How is collecting data helping her in the long run?]{.question}
+
+Our farmer kept three simple records for three seasons: a tally at each market (brought, sold, took home), her
+receipts, and one logged week of field hours each month. Here's what changed between her first season and her
+third.
+
+:::: {.stat-cards}
+::: {.stat}
+[Left after crop costs]{.stat-label}
+[{{< var story.s1-kept >}}]{.stat-from}[ in season 1, ]{.visually-hidden}[→]{.stat-arrow aria-hidden="true"} [{{< var story.s3-kept >}}]{.stat-to}[ in season 3]{.visually-hidden}
+:::
+::: {.stat}
+[Field hours in July]{.stat-label}
+[{{< var story.s1-july >}}]{.stat-from}[ in season 1, ]{.visually-hidden}[→]{.stat-arrow aria-hidden="true"} [{{< var story.s3-july >}}]{.stat-to}[ in season 3]{.visually-hidden}
+:::
+::: {.stat}
+[Not sold at her market]{.stat-label}
+[{{< var story.s1-not-sold >}}]{.stat-from}[ in season 1, ]{.visually-hidden}[→]{.stat-arrow aria-hidden="true"} [{{< var story.s3-not-sold >}}]{.stat-to}[ in season 3]{.visually-hidden}
+:::
+::: {.stat}
+[Acres planted]{.stat-label}
+[{{< var story.s1-acres >}}]{.stat-from}[ in season 1, ]{.visually-hidden}[→]{.stat-arrow aria-hidden="true"} [{{< var story.s3-acres >}}]{.stat-to}[ in season 3]{.visually-hidden}
+:::
+::::
+
+## Plan season 4 {#sec-plan}
+
+The [Plan next season](planner.qmd) page walks through her plans in four steps.
+
+[![](images/planner-steps.png){.shot fig-alt="The Plan next season page. Four numbered step buttons sit above sliders for six crops. On the right, the plan's result: what's left after crop costs, a dry-year figure, and a bar chart of field hours by month against the hours she has."}](planner.qmd)
+
+| Step | What it shows |
+| --- | --- |
+| 1 Season 1, on paper | Her first plan, from published budgets, fits. If she sold everything, it would leave {{< var story.s1-promised >}}. On paper its July needs {{< var story.s1-july-paper >}} field hours; her real first July took {{< var story.s1-july >}}. |
+| 2 The same plan, with her numbers | It leaves {{< var planner.s1-records >}} at today's prices and market, and August runs a little over. Her yields are lower than the budgets', and her market doesn't buy it all. |
+| 3 The best plan for season 4 | {{< var planner.best >}}, on {{< var planner.best-acres >}} of her {{< var farm.acres >}} acres. Her market, not her land, is the limit. |
+| 4 What if: a second market | {{< var planner.second >}}, before the second market's fees. July and August fill up, so her hours become the limit. |
+
+The **Find the best plan** button is arithmetic, not AI. It checks every plan, skipping groups that can't fit or
+can't beat the best so far, and keeps the best one that fits. "Left after crop costs" doesn't count her labor, her
+market days, equipment or market fees.
+
+We also gave her numbers to two Claude models, Sonnet and Haiku, through the API with no web or tools, on
+November 19, and asked for the best plan, for one market and for two. Each time they found the same plan as the
+button and showed their work. In an earlier version of the farm, one of them got the total acres wrong. So check the
+totals and the hours yourself, whatever tool gives you the plan.
+
+We gave Gemini her records, too. It found that her market, not her yields, limits her sales, and that the crops
+without irrigation lost more in the dry year. (Corn and watermelon did; her sweet potatoes held up as well as her
+drip crops.) It also counted season 2's
+sweet corn, which sold out, as a measure of her market. A sold-out season tells you what she grew, not what her market
+would buy. The planner page has prompts for asking an AI about her records, for asking it for a plan with either set
+of numbers, and for asking it to argue against her plan.
+
+## Records count off the farm too {#sec-offfarm}
+
+- **Disaster coverage for crops that insurance doesn't cover.** FSA's Noninsured Crop Disaster Assistance Program
+  (NAP) sets coverage from a grower's actual production history: the average of {{< var offfarm.nap-years >}} years of
+  records. With fewer than four years, FSA fills the gap with reduced yields.
+- **Whole-Farm Revenue Protection.** This insurance is built on {{< var offfarm.wfrp-years >}} years of farm tax
+  records, or {{< var offfarm.wfrp-beginning >}} for a beginning farmer.
+
+# Wrapping up {#sec-wrap}
+
+## Three habits to hand a farmer {#sec-habits}
+
+```{=html}
+<ol class="habits">
+  <li><i class="bi bi-clipboard-check" aria-hidden="true"></i><span>At every market, write down what you brought, what sold and what came home.</span></li>
+  <li><i class="bi bi-clock-history" aria-hidden="true"></i><span>One week each month, log your hours by crop. Don't skip July.</span></li>
+  <li><i class="bi bi-cloud-rain" aria-hidden="true"></i><span>Write down what went wrong: the weather, a pest, a rained-out market.</span></li>
+</ol>
+```
+
+Only the first habit tells her how much her market buys. No budget can.
+
+## Teach it yourself {#sec-teach}
+
+Each part works on its own, with farmers, gardeners or colleagues.
+
+| Part | Time | You need | Ask at the end |
+| --- | --- | --- | --- |
+| Budget a crop | 15 minutes | The budget prompt, and an Extension budget for the same crop | Which number would you check first? |
+| Plan a garden | 15 minutes | The garden prompt, and your county's frost dates | Which frost date did the AI use, and where from? |
+| From notes to records | 10 minutes | Our voice note, or a farmer's own with names taken out | What did the AI add or leave out? |
+| Plan next season | 15 minutes | The planner page | What would you tell her next? |
+
+Before you teach a part, run its prompts yourself in the tool your group will use. Tools change, and so do their
+answers. Start with our made-up farm. Move to a farmer's own numbers only in a tool your institution approves, with
+names taken out.
+
+# Reference {#reference .unnumbered}
+
+## Sources {#sources .unnumbered}
+
+**University of Delaware Cooperative Extension**
+
+- [Plasticulture Tomatoes](https://www.udel.edu/content/dam/udelImages/canr/pdfs/extension/factsheets/Plasticulture-Tomatoes-a.pdf)
+  (Bruce and Wolaver, May 2026), with the small-scale tomato budget.
+- [Farm Business Management](https://udel.edu/academics/colleges/canr/cooperative-extension/personal-economic-development/agribusiness/farm-business-management):
+  enterprise budgets, and the Direct-to-Consumer Market Analysis workbook.
+- [Creating and Using Enterprise Budgets](https://udel.edu/academics/colleges/canr/cooperative-extension/fact-sheets/creating-and-using-enterprise-budgets)
+  (FM-242, 2024).
+- [Planning a Vegetable Garden](https://www.udel.edu/academics/colleges/canr/cooperative-extension/fact-sheets/planning-a-vegetable-garden/)
+  (reviewed February 2025).
+- [Timing Spring Vegetable Planting with a Changing Climate](https://www.udel.edu/academics/colleges/canr/news/2022/march/spring-vegetable-planting-changing-climate/)
+  (2022).
+
+**Records off the farm**
+
+- USDA FSA, [Noninsured Crop Disaster Assistance Program](https://www.fsa.usda.gov/resources/programs/noninsured-crop-disaster-assistance-related-information)
+- USDA RMA, [Whole-Farm Revenue Protection fact sheet](https://www.rma.usda.gov/sites/default/files/2024-09/Whole-Farm%20Revenue%20Protection%20Fact%20Sheet%2008-2024.pdf)
+  (2024)
+
+**Using AI tools with farm data**
+
+- University of Delaware, [Generative AI services](https://services.udel.edu/TDClient/32/Portal/KB/ArticleDet?ID=1150)
+  and [guidelines](https://services.udel.edu/TDClient/32/Portal/KB/ArticleDet?ID=1149)
+- State of Delaware, [Artificial Intelligence Policy](https://webfiles.dti.delaware.gov/pdfs/pp/Artificial%20Intelligence%20Policy.pdf)
+- Ag Data Transparent, [Core Principles for Agricultural Data](https://www.agdatatransparent.com/principles)
+
+**Farm business planning**
+
+- Northeast SARE, [Farm Business Management](https://northeast.sare.org/sare-category/farm-business-management)
+  and [The Basics of Farm Business Planning](https://www.sare.org/resources/the-basics-of-farm-business-planning/)
+
+The planner page lists the sources behind the made-up farm's numbers.

@@ -1,0 +1,13 @@
+<script>
+// Quarto's collapsible callouts toggle on a div with aria-expanded but no role, so screen readers don't announce it
+// as a control and the keyboard can't reach it. Give each one button semantics, a tab stop and Enter/Space.
+document.querySelectorAll('.callout-header[data-bs-toggle="collapse"]').forEach(function (h) {
+  h.setAttribute('role', 'button');
+  h.setAttribute('tabindex', '0');
+  h.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.click(); }
+  });
+});
+// The site navbar is a landmark that axe wants named.
+document.querySelectorAll('nav.navbar').forEach(function (n) { if (!n.getAttribute('aria-label')) n.setAttribute('aria-label', 'Site'); });
+</script>

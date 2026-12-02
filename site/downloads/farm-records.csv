@@ -1,0 +1,18 @@
+season,weather,crop,acres,unit,harvested,sold,not_sold,price,sales,costs,hours_Apr,hours_May,hours_Jun,hours_Jul,hours_Aug,hours_Sep,hours_Oct
+1,ordinary,Tomatoes,0.25,lb,3705,1785,1920,3.09,5516,2125,12,47,53,75,75,44,6
+2,dry summer,Tomatoes,0.2,lb,2652,1932,720,3.25,6279,1700,8,32,36,50,50,29,4
+3,ordinary,Tomatoes,0.15,lb,2457,2100,357,3.41,7161,1275,6,21,24,34,34,20,3
+1,ordinary,Sweet corn,0.6,dozen,627,425,202,7.12,3026,1080,8,26,22,45,41,8,0
+2,dry summer,Sweet corn,0.5,dozen,302,302,0,7.5,2265,900,5,18,16,32,29,5,0
+3,ordinary,Sweet corn,0.5,dozen,578,500,78,7.88,3940,900,5,17,14,28,26,5,0
+1,ordinary,Summer squash,0.2,lb,2242,1190,1052,1.66,1975,800,0,12,31,35,31,15,0
+2,dry summer,Summer squash,0.15,lb,1504,1288,216,1.75,2254,600,0,8,20,22,20,9,0
+3,ordinary,Summer squash,0.15,lb,1858,1400,458,1.84,2576,600,0,7,18,20,18,9,0
+1,ordinary,Kale,0.2,bunch,1710,935,775,3.32,3104,860,20,22,11,4,11,22,21
+2,dry summer,Kale,0.15,bunch,1215,1012,203,3.5,3542,645,13,14,7,2,7,14,13
+3,ordinary,Kale,0.15,bunch,1418,1100,318,3.68,4048,645,11,13,6,2,6,13,12
+2,dry summer,Sweet potatoes,0.15,lb,1874,1564,310,1.75,2737,525,0,3,13,5,3,17,14
+3,ordinary,Sweet potatoes,0.15,lb,2315,1700,615,1.84,3128,525,0,3,11,4,3,16,13
+1,ordinary,Watermelon,0.2,melon,280,170,110,5.7,969,660,0,11,12,15,19,5,0
+2,dry summer,Watermelon,0.15,melon,133,133,0,6.0,798,495,0,7,8,9,12,3,0
+3,ordinary,Watermelon,0.15,melon,232,200,32,6.3,1260,495,0,6,7,9,11,3,0

@@ -1,0 +1,167 @@
+---
+title: "Plan next season"
+subtitle: "What three seasons of records changed for one farm"
+toc: false
+number-sections: false
+page-layout: full
+css: planner/planner.css
+include-after-body:
+  text: |
+    <script src="planner/farm-data.js"></script>
+    <script src="planner/planner.js"></script>
+---
+
+::: {.pl-story}
+**Our farmer** has {{< var farm.acres >}} acres in Kent County, Delaware: sandy loam, and a drip line that covers
+about an acre. She works alone and sells at one weekly farmers market. She started with {{< var farm.cash >}} and
+keeps her crop spending under that each season. Season 1 she planned from published crop budgets. She has kept
+simple records since, and now she's planning season 4.
+:::
+
+::::: {#planner .pl}
+
+## What her records said {#records}
+
+```{=html}
+<div id="pl-rec-cards" class="pl-rec-cards"></div>
+```
+
+Fewer acres, about half the July hours, and about twice as much left after crop costs.
+
+**How she kept them.** A tally sheet at each market (brought, sold, took home), her receipts, and one logged week of
+field hours each month, by crop. Season 2 was the dry one: her drip covers tomatoes, squash and kale, and the other
+crops had no irrigation.
+
+```{=html}
+<details class="pl-details">
+  <summary>Each crop, season by season: harvested and sold at market</summary>
+  <div class="table-responsive"><table id="pl-rec-table" class="table table-sm pl-rec-table" data-quarto-disable-processing="true"></table></div>
+</details>
+```
+
+[Her records as a spreadsheet (XLSX)](downloads/farm-records.xlsx) · [as CSV](downloads/farm-records.csv)
+
+## Plan season 4 {#plan}
+
+```{=html}
+<ol class="pl-steps" aria-label="Try this, in order">
+  <li><button type="button" class="pl-step" data-step="1"><span class="pl-step-n">1</span> Season 1, on paper</button></li>
+  <li><button type="button" class="pl-step" data-step="2"><span class="pl-step-n">2</span> The same plan, with her numbers</button></li>
+  <li><button type="button" class="pl-step" data-step="3"><span class="pl-step-n">3</span> The best plan for season 4</button></li>
+  <li><button type="button" class="pl-step" data-step="4"><span class="pl-step-n">4</span> What if: a second market</button></li>
+</ol>
+<p id="pl-note" class="pl-note" tabindex="-1" hidden></p>
+
+<fieldset class="pl-set">
+  <legend>Plan with which numbers?</legend>
+  <label><input type="radio" name="pl-set" value="budget"> Published budgets</label>
+  <label><input type="radio" name="pl-set" value="records"> Her own numbers</label>
+  <label class="pl-second"><input type="checkbox" id="pl-second"> Add a second market day</label>
+  <p id="pl-setnote" class="pl-setnote"></p>
+</fieldset>
+
+<p id="pl-mini" class="pl-mini" aria-hidden="true"></p>
+<div class="pl-grid">
+  <section class="pl-left" aria-labelledby="pl-crops-h">
+    <h3 id="pl-crops-h">How much of each crop?</h3>
+    <div id="pl-crops"></div>
+    <div class="pl-actions">
+      <button type="button" id="pl-best" class="pl-btn pl-btn-main">Find the best plan</button>
+      <button type="button" id="pl-clear" class="pl-btn">Clear</button>
+    </div>
+    <p id="pl-search" class="pl-search" tabindex="-1" hidden></p>
+  </section>
+
+  <section class="pl-right" aria-labelledby="pl-res-h">
+    <h3 id="pl-res-h">What the plan does</h3>
+    <p id="pl-status" class="pl-status"></p>
+    <p id="pl-live" class="visually-hidden" role="status" aria-live="polite"></p>
+    <dl class="pl-numbers">
+      <div><dt>Left after crop costs</dt><dd id="pl-kept"></dd></div>
+      <div><dt>In a dry year like season 2</dt><dd id="pl-dry"></dd></div>
+      <div><dt>Per field hour</dt><dd id="pl-perhour"></dd></div>
+    </dl>
+    <p class="pl-notcounted">Not counted: her own labor, market days, equipment, market fees, land.</p>
+    <div class="pl-meters">
+      <p><span>Land</span> <span id="pl-land"></span></p>
+      <div class="pl-meter" aria-hidden="true"><div id="pl-land-bar"></div></div>
+      <p><span>Crop costs</span> <span id="pl-cash"></span></p>
+      <div class="pl-meter" aria-hidden="true"><div id="pl-cash-bar"></div></div>
+    </div>
+    <h4 class="pl-chart-h">Field hours by month</h4>
+    <p class="pl-legend"><span class="pl-key pl-key-bar"></span> the plan needs
+      <span class="pl-key pl-key-have"></span> she has
+      <span class="pl-key pl-key-over"></span> over</p>
+    <div id="pl-chart" class="pl-chart"></div>
+    <details class="pl-details">
+      <summary>The hours as a table</summary>
+      <table id="pl-hours-table" class="table table-sm" data-quarto-disable-processing="true">
+        <thead><tr><th scope="col">Month</th><th scope="col">Plan needs</th><th scope="col">She has</th><th scope="col"></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </details>
+  </section>
+</div>
+```
+
+## Bring in your AI tool {#ai}
+
+```{=html}
+<div class="pl-prompts">
+  <div class="pl-prompt">
+    <h3>What do her records say?</h3>
+    <p>Her records, with three questions. Check its market numbers against season 3's "sold" in the crop table above. A season that sold out doesn't measure her market.</p>
+    <div class="pl-promptbox"><button type="button" class="pl-copy" data-copy="pl-records-text">Copy</button>
+      <pre id="pl-records-text" tabindex="0" role="region" aria-label="Prompt: what do her records say"></pre></div>
+  </div>
+  <div class="pl-prompt">
+    <h3>Ask for a plan, then check it here</h3>
+    <p>This prompt changes with the numbers you choose above. Set the sliders to its plan: does it fit? Then switch the numbers and ask again.</p>
+    <div class="pl-promptbox"><button type="button" class="pl-copy" data-copy="pl-ask-text">Copy</button>
+      <pre id="pl-ask-text" tabindex="0" role="region" aria-label="Prompt: ask for a plan"></pre></div>
+  </div>
+  <div class="pl-prompt">
+    <h3>Ask it to argue against the plan</h3>
+    <p>This prompt changes with the plan on the sliders.</p>
+    <div class="pl-promptbox"><button type="button" class="pl-copy" data-copy="pl-argue-text">Copy</button>
+      <pre id="pl-argue-text" tabindex="0" role="region" aria-label="Prompt: argue against the plan"></pre></div>
+  </div>
+</div>
+```
+
+::: {.callout-warning}
+## Real farmers' numbers
+
+This farm is made up, so its records are safe to paste anywhere. A real farmer's are not. Before you paste them,
+take out names and places, round the money, and use the AI tool your institution approves. At UD, public tools may
+take only public (Level I) data; the State of Delaware's AI policy keeps state data out of public tools.
+:::
+
+:::::
+
+<details class="pl-details pl-sources">
+<summary>Where the numbers come from</summary>
+
+The farm and its records are made up for teaching. The numbers are in the range of these sources:
+
+- **Budget yields:** UD Small-Scale Tomato Budget 2026 (80 plants per 1,000 sq ft, 8 lb a plant, 75% marketed); UD
+  Sweet Corn, fresh market, hand harvested, 2025 (16,000 ears expected); University of Kentucky Center for Crop
+  Diversification small-scale budgets 2022 (squash, watermelon labor); UGA Kale 2022; USDA NASS Delaware watermelon
+  2024.
+- **Budget hours:** season totals from small-scale budgets, crop by crop (UK CCD for tomatoes, squash, sweet potatoes
+  and watermelon; UK CCD's leafy greens profile for kale; about 100 hours for sweet corn). Yields and hours often come
+  from different budgets. Published labor for one crop varies a lot: UD's 1,000 sq ft tomato budget works out to
+  several thousand hours an acre. That's one more reason to keep your own.
+- **Her prices:** Kentucky farmers-market averages, 2023 to 2025 (UK CCD).
+- **Her market:** about $900 a market day by season 3; Cornell's 2016 survey found $905 for vegetable vendors.
+- **Not sold at market:** about a fifth by season 3; growers in a Vermont survey sold about 81% of what they picked.
+- **Our estimates:** hours by month, and what the dry summer did.
+- **Using records:** UD fact sheet FM-242, *Creating and Using Enterprise Budgets*: “Published budgets are only a
+  general guideline. Producers should develop budgets based on their own specific situation.”
+
+The planner runs in your browser and sends nothing anywhere. The prompts are different: what you paste into an AI
+tool leaves your computer.
+
+</details>
+
+<noscript><p>The planner needs JavaScript. Her records are in the spreadsheet linked above.</p></noscript>

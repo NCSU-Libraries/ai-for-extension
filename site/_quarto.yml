@@ -1,0 +1,46 @@
+project:
+  type: website
+  output-dir: _site
+  resources:
+    - images/
+    - downloads/
+    - planner/
+
+# Repo name and short link are placeholders until Alp picks them (see CLAUDE.md).
+website:
+  title: "AI 101 for Extension: Working with Farm Data"
+  description: "Budget a crop, plan a garden, and see what three seasons of records change about a farm plan, with AI tools. The data portion of AI 101 for Extension."
+  favicon: images/favicon.svg
+  bread-crumbs: false
+  search: false
+  navbar:
+    background: "#CC0000"
+    foreground: "#FFFFFF"
+    logo: images/lib_logo_white.png
+    logo-alt: "NC State University Libraries"
+    title: false
+    left:
+      - href: index.qmd
+        text: Guide
+      - href: planner.qmd
+        text: Plan next season
+  page-footer:
+    left: "NC State University Libraries · [Data Science Services](https://www.lib.ncsu.edu/staff/department/data-science-services)"
+    right: "Content [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · Code MIT · The farm is made up for teaching"
+
+format:
+  html:
+    theme:
+      light: [cosmo, theme/site.scss]
+    toc: true
+    toc-depth: 2
+    toc-title: "On this page"
+    number-sections: true
+    number-depth: 2
+    code-copy: true
+    code-overflow: wrap
+    smooth-scroll: true
+    anchor-sections: true
+    link-external-newwindow: true
+    lang: en
+    include-after-body: theme/callouts.html

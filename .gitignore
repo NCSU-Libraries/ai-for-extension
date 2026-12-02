@@ -1,0 +1,19 @@
+# macOS
+.DS_Store
+
+# Quarto build output and caches (the Pages workflow renders the site)
+/site/_site/
+/site/.quarto/
+**/*_files/
+
+# Local scratch
+/build/
+/tools/node_modules/
+__pycache__/
+.venv/
+
+# Private: instructor notes are their own local git repo, never part of this one
+/instructor/
+
+# The host's registration flyer (DSU Cooperative Extension): reference only, not ours to publish
+/AI101_Extension_Workshop_Flyer_2026.pdf

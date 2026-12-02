@@ -1,0 +1,219 @@
+/*-- scss:defaults --*/
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap");
+
+$ncsu-red: #CC0000;
+$ncsu-red-dark: #990000;
+$ncsu-black: #000000;
+$ncsu-dk-gray: #3D3D3D;
+$ncsu-md-gray: #6D6E71;
+$ncsu-lt-gray: #E6E6E6;
+$ncsu-orange: #D14905;
+$ncsu-aqua: #008473;
+$paper: #FAF8F5;
+
+$font-family-sans-serif: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+$font-family-monospace: "JetBrains Mono", Menlo, Consolas, monospace;
+$headings-font-weight: 800;
+$body-color: $ncsu-dk-gray;
+$link-color: $ncsu-red;
+$primary: $ncsu-red;
+$code-color: $ncsu-red-dark;
+$navbar-bg: $ncsu-red;
+$footer-bg: #F4F4F4;
+
+// The page has three kinds of box, plus the red one at its top. Each kind is one callout type.
+$callout-color-note: $ncsu-dk-gray;      // Answer key: closed until you click it, and not green
+$callout-color-tip: $ncsu-aqua;          // Extra
+$callout-color-warning: $ncsu-orange;    // Gotcha
+$callout-color-important: $ncsu-red;     // How to use this guide
+
+/*-- scss:rules --*/
+body { font-feature-settings: "ss01", "cv11"; }
+
+// The session is one page. Its sections are level 1 headings with numbers, and the steps inside them are level 2.
+h1, h2, h3 { letter-spacing: -0.01em; color: #1A1A1A; }
+h1.title { font-size: 2.2rem; margin-bottom: 0.3rem; }
+main section.level1 > h1 { font-size: 1.8rem; border-bottom: 4px solid $ncsu-red; padding-bottom: 0.25rem; margin-top: 3.2rem; }
+main h2 { font-size: 1.35rem; border-bottom: 0; padding-bottom: 0; margin-top: 2.2rem; }
+main h3 { font-size: 1.1rem; margin-top: 1.6rem; }
+.header-section-number { color: $ncsu-red; margin-right: 0.3em; font-variant-numeric: tabular-nums; }
+
+// The question a section answers, on the line under its heading
+.question {
+  display: block; font-weight: 700; color: #1A1A1A; border-left: 5px solid $ncsu-red;
+  padding: 0.15rem 0 0.15rem 0.8rem; margin: 0.4rem 0 1rem;
+}
+
+.navbar-brand img { max-height: 30px; max-width: 55vw; width: auto; height: auto; }
+// Long cell names and formulas in table cells may break rather than push the page wide.
+td code { overflow-wrap: anywhere; }
+.navbar .navbar-title { font-weight: 700; }
+
+// Boxes to copy from. A strip along the top says where the text goes, and the Copy button sits at its right end,
+// so a long first line never runs under the button.
+.prompt, .formula {
+  position: relative; margin: 1rem 0 1.2rem;
+  &::before {
+    position: absolute; top: 0.6rem; left: 1rem; z-index: 2;
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  div.sourceCode { margin: 0; border: 0; border-radius: 10px; }
+  // "pre.sourceCode" outranks Quarto's own padding for code inside a callout; the code's background is cleared
+  // because Quarto tints code inside a list item.
+  pre.sourceCode { margin: 0; padding: 2.6rem 1rem 0.9rem; border-radius: 10px; }
+  pre code { background-color: transparent !important; }
+  // People read these and copy them, so wrap them. A formula has few spaces, so it may break anywhere.
+  pre, pre code, pre code > span { white-space: pre-wrap !important; overflow-wrap: anywhere; overflow-x: visible !important; }
+  pre code span, pre code span * { font-style: normal !important; font-weight: 400 !important; }
+}
+// A box that opens a callout's body would sit against the callout's title bar; give it room.
+.callout .callout-body > .prompt:first-child, .callout .callout-body > .formula:first-child { margin-top: 0.75rem; }
+.prompt {
+  &::before { content: "Prompt"; color: #FFB3B3; }
+  div.sourceCode, pre { background: #111 !important; }
+  pre, pre code, pre code span, pre code span * { color: #F5F5F5 !important; }
+  pre code { font-size: 0.95rem; }
+}
+.formula {
+  &::before { content: "Formula for Sheets"; color: $ncsu-md-gray; }  // short enough to clear the Copy button on a phone
+  div.sourceCode, pre { background: #F6F4F0 !important; }
+  pre { border: 1px solid #E6E1DA; }
+  pre, pre code, pre code span, pre code span * { color: #1A1A1A !important; }
+  pre code { font-size: 0.9rem; }
+}
+
+// The Copy button: a red pill with the word on it, always in view, where Quarto's own is a small gray icon.
+.code-copy-button {
+  top: 0.45rem; right: 0.55rem; margin: 0; padding: 0.12rem 0.85rem; border: 0; border-radius: 999px;
+  background-color: $ncsu-red; color: #FFF; opacity: 1;
+  font-family: $font-family-sans-serif; font-size: 0.8rem; font-weight: 700; line-height: 1.6;
+  &::after { content: "Copy"; }
+  > .bi { display: none; }
+  &:hover, &:focus-visible { background-color: $ncsu-red-dark; }
+  &:focus-visible { outline: 2px solid #FFF; outline-offset: 2px; }
+  &.code-copy-button-checked { background-color: #1A1A1A; &::after { content: "Copied"; } }
+}
+.prompt .code-copy-button.code-copy-button-checked { background-color: #FFF; color: #111; }
+// A code block outside those two boxes keeps Quarto's layout; leave room for the button beside its first line.
+:not(.prompt):not(.formula) > .code-copy-outer-scaffold > div.sourceCode > pre { padding-right: 5.5rem; }
+
+// The describe prompt cut into numbered parts (_describe-anatomy.md), and the table of reasons that follows it.
+// The numbers in the figure and in the table's first column are drawn alike, so each reason points at its part.
+.anatomy {
+  background: #F6F4F0; color: #1A1A1A; border: 1px solid #E6E1DA; border-radius: 10px; padding: 0.4rem 1rem;
+  margin: 1rem 0 1.2rem;
+  .part {
+    display: grid; grid-template-columns: 1.8rem minmax(0, 1fr); column-gap: 0.8rem; align-items: start;
+    padding: 0.6rem 0; border-top: 1px solid #DAD4CB;
+  }
+  .part:first-child { border-top: 0; }
+  .part.plain { color: $ncsu-md-gray; border-top: 0; padding-top: 0; }
+  p, pre {
+    grid-column: 2; margin: 0; padding: 0; border: 0; background: transparent; color: inherit;
+    font-family: $font-family-monospace; font-size: 0.82rem; line-height: 1.55;
+    white-space: pre-wrap; overflow-wrap: anywhere; overflow: visible;
+  }
+}
+.num {
+  display: inline-flex; align-items: center; justify-content: center; width: 1.7rem; height: 1.7rem;
+  border-radius: 50%; background: $ncsu-red; color: #FFF; font-family: $font-family-sans-serif;
+  font-weight: 800; font-size: 0.9rem; line-height: 1;
+}
+
+// A drawing for wide screens with the same thing in words for phones, where the drawing's text would be too small
+.on-wide { display: block; margin: 1rem 0 1.5rem; }
+.on-phone { display: none; }
+@media (max-width: 640px) {
+  .on-wide { display: none; }
+  .on-phone { display: block; }
+}
+
+.shot { border: 1px solid $ncsu-lt-gray; border-radius: 10px; box-shadow: 0 10px 28px rgba(0,0,0,0.10); }
+.small-muted { color: $ncsu-md-gray; font-size: 0.9rem; }
+
+kbd {
+  background: #FFF; color: #1A1A1A; border: 1px solid #BBB; border-bottom-width: 3px; border-radius: 5px;
+  padding: 0.05rem 0.4rem; font-family: $font-family-sans-serif; font-weight: 600; font-size: 0.85em;
+}
+
+table { font-size: 0.95rem; }
+.table thead th { border-bottom: 2px solid $ncsu-red; }
+
+@media print {
+  .navbar, #quarto-sidebar, #quarto-margin-sidebar, .nav-footer, #TOC, .code-copy-button { display: none !important; }
+  .callout-collapse.collapse { display: block !important; }  // print the answer keys and the extras open
+  .prompt div.sourceCode, .prompt pre { background: #FFF !important; border: 1px solid #999; }
+  .prompt pre, .prompt pre code, .prompt pre code span { color: #000 !important; }
+  .prompt::before { color: #000; }
+}
+
+// Code fonts draw != <= >= == as single glyphs (ligatures). People copy what they see, so show every character as
+// typed.
+code, pre, kbd, samp, .sourceCode { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+
+// ---- Visual aids on the guide (2026-11-20) ----
+// The hour at a glance: four linked cards, two across on a half screen, one on a phone.
+.roadmap { list-style: none; padding: 0; margin: 1.2rem 0 1.6rem; display: grid; gap: 0.7rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr)); counter-reset: none; }
+@media (max-width: 900px) { .roadmap { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .roadmap { grid-template-columns: minmax(0, 1fr); } }
+.roadmap a { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto auto; column-gap: 0.6rem;
+  height: 100%; padding: 0.8rem 0.9rem; border: 1px solid #E6E1DA; border-radius: 12px; background: #FFF;
+  color: #1A1A1A; text-decoration: none; }
+.roadmap a:hover, .roadmap a:focus-visible { border-color: $ncsu-red; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+.roadmap .road-n { grid-row: 1; grid-column: 1; display: inline-flex; width: 1.7rem; height: 1.7rem; border-radius: 50%;
+  background: $ncsu-red; color: #FFF; font-weight: 800; align-items: center; justify-content: center; }
+.roadmap .bi { grid-row: 1; grid-column: 2; justify-self: end; font-size: 1.5rem; color: $ncsu-dk-gray; }
+.roadmap strong { grid-column: 1 / -1; margin-top: 0.5rem; line-height: 1.25; }
+.roadmap .road-meta { grid-column: 1 / -1; font-size: 0.85rem; color: $ncsu-md-gray; margin-top: 0.2rem; }
+
+// Three questions as cards
+.qcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; margin: 0.8rem 0 1.2rem; }
+@media (max-width: 760px) { .qcards { grid-template-columns: minmax(0, 1fr); } }
+.qcard { border: 1px solid #E6E1DA; border-top: 4px solid $ncsu-red; border-radius: 10px; padding: 0.8rem 0.9rem;
+  background: #FFF; }
+.qcard .bi { font-size: 1.5rem; color: $ncsu-red; }
+main .qcard-h { font-size: 1rem; margin: 0.35rem 0 0.3rem; }
+.qcard p { margin: 0; font-size: 0.93rem; }
+
+// Charts drawn by tools/make_figures.py
+.fig { margin: 1rem 0 1.2rem; }
+.fig-svg { width: 100%; height: auto; display: block; max-width: 760px; }
+.fig-svg text { font-family: $font-family-sans-serif; }
+.fig-svg .fig-cap { font-size: 14px; font-weight: 700; fill: #1A1A1A; }
+.fig-svg .fig-axis { font-size: 12px; fill: $ncsu-md-gray; }
+.fig-svg .fig-label { font-size: 13.5px; font-weight: 600; fill: #1A1A1A; }
+.fig-svg .fig-key { fill: #4156A1; font-weight: 800; }
+.fig-svg .fig-value { font-size: 13.5px; font-weight: 800; fill: #1A1A1A; }
+.fig-svg .fig-note { font-size: 12px; fill: $ncsu-md-gray; }
+
+// Voice note to tally row
+.vn { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.1fr); gap: 0.9rem; align-items: center;
+  margin: 1rem 0 1.4rem; }
+@media (max-width: 760px) { .vn { grid-template-columns: minmax(0, 1fr); } .vn-arrow { transform: rotate(90deg); justify-self: center; } }
+.vn-bubble { background: #F6F4F0; border: 1px solid #E6E1DA; border-radius: 16px 16px 16px 4px; padding: 0.8rem 1rem;
+  font-style: italic; color: #1A1A1A; }
+.vn-bubble .bi { color: $ncsu-red; font-style: normal; margin-right: 0.3rem; }
+.vn-arrow { font-size: 1.8rem; color: $ncsu-md-gray; }
+.vn-row { width: 100%; border-collapse: collapse; font-size: 0.92rem; background: #FFF; border: 1px solid #E6E1DA; }
+.vn-row th, .vn-row td { padding: 0.35rem 0.5rem; border-bottom: 1px solid #E6E1DA; text-align: left; }
+.vn-row th { background: #F6F4F0; font-weight: 700; }
+
+// Season 1 against season 3
+.stat-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.7rem; margin: 1rem 0 1.4rem; }
+@media (max-width: 900px) { .stat-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stat { border: 1px solid #E6E1DA; border-radius: 10px; padding: 0.6rem 0.8rem; background: #FFF; }
+.stat p { margin: 0; }
+.stat-label { display: block; font-size: 0.82rem; font-weight: 600; color: $ncsu-md-gray; }
+.stat-from { font-size: 1.05rem; color: $ncsu-md-gray; font-variant-numeric: tabular-nums; }
+.stat-arrow { color: $ncsu-md-gray; margin: 0 0.2rem; }
+.stat-to { font-size: 1.5rem; font-weight: 800; color: #1A1A1A; font-variant-numeric: tabular-nums; }
+
+// Three habits
+.habits { list-style: none; padding: 0; margin: 0.8rem 0 1rem; display: grid; gap: 0.6rem; }
+.habits li { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); align-items: center; gap: 0.7rem;
+  border: 1px solid #E6E1DA; border-left: 5px solid $ncsu-red; border-radius: 0 10px 10px 0; padding: 0.6rem 0.9rem; background: #FFF; }
+.habits .bi { font-size: 1.6rem; color: $ncsu-red; text-align: center; }
+
+// Tables on the guide are short reference tables: keep their rows tight.
+main .table > :not(caption) > * > * { padding: 0.35rem 0.6rem; }

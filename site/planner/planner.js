@@ -393,6 +393,9 @@
     } else sr.hidden = true;
 
     $("#pl-ask-text").textContent = askPrompt(setName);
+    $("#pl-calc-text").textContent = calcPrompt(setName);
+    $("#pl-calc-check").textContent = empty ? "set a plan on the sliders above first."
+      : `set its sliders to ${planSentence(state.steps)}. It should show ${money(res.kept)} left after crop costs.`;
     $("#pl-argue-text").textContent = arguePrompt(res, setName);
   }
 
@@ -419,6 +422,24 @@
       `She can plant each crop in ${step}-acre steps, up to ${farm.maxAcresPerCrop} acre.\n\n` +
       `Which mix of crops leaves her the most after crop costs in a typical year without going over any limit? ` +
       `Show the hours the plan needs each month next to the hours she has, and add up its acres and its costs, so I can check them.`;
+  }
+
+  // The same numbers as the ask prompt, but the tool builds the arithmetic instead of answering: a calculator the
+  // agent and the farmer can check against this one.
+  function calcPrompt(setName) {
+    const have = hoursHave();
+    return `Build a simple calculator as an interactive web page, for an Extension agent and a farmer planning next season. ` +
+      `She has ${farm.acres} acres in Kent County, Delaware, works alone, and sells at ` +
+      `${state.second ? "two weekly farmers markets" : "one weekly farmers market"}. Her numbers for each crop:\n\n` +
+      numbersList(setName) +
+      `\n\nHer limits: ${farm.acres} acres; ${money(farm.cash)} for crop costs; and these field hours each month: ` +
+      months.map((m, i) => `${m} ${num(have[i])}`).join(", ") + `.\n\n` +
+      `Give each crop a slider from 0 to ${farm.maxAcresPerCrop} acre in ${step}-acre steps. For the plan on the sliders, show:\n` +
+      `- what's left after crop costs in a typical year: each crop sells what it grows, up to what her market buys, ` +
+      `at its price, less its crop costs;\n` +
+      `- the land it uses and its crop costs, next to her limits;\n` +
+      `- its field hours each month next to the hours she has, marking any month that's over.\n\n` +
+      `Use large, plain numbers. Don't count her own labor.`;
   }
 
   function arguePrompt(res, setName) {

@@ -1,4 +1,4 @@
-// Plan Next Season: the planner page's logic. No libraries. Every number about the farm comes from farm-data.js
+// Plan Next Season: the planner's logic, for part 4 of the guide. No libraries. Every number about the farm comes from farm-data.js
 // (window.FARM), which tools/make_data.py writes.
 //
 // A plan is a number of 0.05-acre steps for each crop. For a plan and a set of numbers ("budget" or "records"), each
@@ -8,8 +8,10 @@
 (function () {
   "use strict";
   const F = window.FARM;
-  const root = document.getElementById("planner");
-  if (!F || !root) return;
+  // Its parts (records, plan, prompts) sit in separate blocks of part 4, and every id and class it uses starts with
+  // "pl-", so it looks them up across the page.
+  const root = document;
+  if (!F || !root.getElementById("pl-crops")) return;
 
   const crops = F.crops, months = F.months, farm = F.farm;
   const step = farm.step, maxSteps = Math.round(farm.maxAcresPerCrop / step);
@@ -151,7 +153,8 @@
     input.addEventListener("input", () => { state.steps[i] = +input.value; state.search = null; state.note = ""; state.stepNo = 0; render(); });
     $("#pl-crops").append(el("div", { class: "pl-crop" },
       el("div", { class: "pl-crop-head" },
-        el("label", { for: id, class: "pl-crop-name", text: c.name + (c.drip ? "" : " ") },
+        el("label", { for: id, class: "pl-crop-name" },
+          el("span", { class: `swatch crop-${c.id}`, "aria-hidden": "true", text: c.letter }), c.name + (c.drip ? "" : " "),
           c.drip ? null : el("span", { class: "pl-nodrip", text: "no irrigation" })),
         el("span", { class: "pl-crop-acres", id: `${id}-acres`, "aria-hidden": "true" })),
       input,
@@ -273,6 +276,45 @@
     return svg;
   }
 
+  // Her field: the plan as plots of one slider step (0.05 acre), 20 to a row so each row is an acre, filled in the
+  // sliders' order. Crop colors (site.scss) and letters match the farm map in Welcome. A plan bigger than her land
+  // fills her acres; the land line and the status say by how much it's over.
+  function field(steps) {
+    const ns = "http://www.w3.org/2000/svg";
+    const perRow = Math.round(1 / step), rowsN = Math.round(farm.acres), total = perRow * rowsN;
+    const cell = 21, pitch = cell + 3;
+    const plots = [];
+    steps.forEach((k, i) => { for (let j = 0; j < k; j++) plots.push(crops[i]); });
+    const acresOf = (n) => { const a = Math.round(n * step * 100) / 100; return `${a} acre${a > 1 ? "s" : ""}`; };
+    const parts = crops.map((c, i) => (steps[i] ? `${c.name.toLowerCase()} ${acresOf(steps[i])}` : null)).filter(Boolean);
+    const empty = Math.max(0, total - plots.length);
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", `0 0 ${perRow * pitch - 3} ${rowsN * pitch - 3}`);
+    svg.setAttribute("class", "pl-field-svg");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", `Her field, ${farm.acres} acres in plots of ${step} acre: ` +
+      (parts.length ? listText(parts) : "nothing planted") + (empty ? `; ${acresOf(empty)} not planted` : "") + ".");
+    for (let n = 0; n < total; n++) {
+      const c = plots[n], x = (n % perRow) * pitch, y = Math.floor(n / perRow) * pitch;
+      const g = document.createElementNS(ns, "g");
+      g.setAttribute("class", `crop crop-${c ? c.id : "empty"}`);
+      const title = document.createElementNS(ns, "title");
+      title.textContent = c ? `${c.name}: ${step} acre` : "Not planted";
+      const rect = document.createElementNS(ns, "rect");
+      for (const [k, v] of Object.entries({ x, y, width: cell, height: cell, rx: 3 })) rect.setAttribute(k, v);
+      g.append(title, rect);
+      if (c) {
+        const t = document.createElementNS(ns, "text");
+        t.setAttribute("x", x + cell / 2);
+        t.setAttribute("y", y + cell / 2 + 4);
+        t.textContent = c.letter;
+        g.append(t);
+      }
+      svg.append(g);
+    }
+    return svg;
+  }
+
   function planSentence(steps) {
     const parts = steps.map((k, i) => (k ? `${acreText(k)} of ${crops[i].name.toLowerCase()}` : null)).filter(Boolean);
     return parts.length ? parts.join(", ") : "nothing planted";
@@ -315,7 +357,8 @@
     $("#pl-dry").textContent = res.dry == null ? "Unknown" : money(res.dry);
     $("#pl-perhour").textContent = res.totalHours > 0 ? money(res.kept / res.totalHours) : "—";
     $("#pl-land").textContent = `${Math.round(res.land * 100) / 100} of ${farm.acres} acres`;
-    $("#pl-land-bar").style.width = Math.min(100, (100 * res.land) / farm.acres) + "%";
+    $("#pl-land").classList.toggle("pl-over", res.land > farm.acres + 1e-9);
+    $("#pl-field").replaceChildren(field(state.steps));
     $("#pl-cash").textContent = `${money(res.cost)} of ${money(farm.cash)}`;
     $("#pl-cash-bar").style.width = Math.min(100, (100 * res.cost) / farm.cash) + "%";
     $("#pl-cash-bar").parentElement.classList.toggle("pl-meter-over", res.cost > farm.cash);

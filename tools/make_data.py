@@ -61,23 +61,24 @@ FARM = {
 #   demand: what her one market buys in a season by season 3     dry: season-2 yield as a share of ordinary
 #   budget_yield / budget_hours: a published budget's yield and season total of hours an acre (SOURCES)
 #   active: months the crop is in the ground, for spreading a budget's total
+#   letter: marks the crop's plots in the farm map and the planner's field, so color is never the only cue
 CROPS = [
-    dict(id="tomatoes", name="Tomatoes", unit="lb", units="lb", drip=True,
+    dict(id="tomatoes", letter="T", name="Tomatoes", unit="lb", units="lb", drip=True,
          yield_=15600, dry=0.85, price=3.25, cost=8500, hours=[40, 150, 170, 240, 240, 140, 20], demand=2100,
          budget_yield=20900, budget_hours=890, active=[1, 1, 1, 1, 1, 1, 0]),
-    dict(id="corn", name="Sweet corn", unit="dozen", units="dozen", drip=False,
+    dict(id="corn", letter="C", name="Sweet corn", unit="dozen", units="dozen", drip=False,
          yield_=1100, dry=0.55, price=7.50, cost=1800, hours=[10, 35, 30, 60, 55, 10, 0], demand=500,
          budget_yield=1333, budget_hours=100, active=[1, 1, 1, 1, 1, 0, 0]),
-    dict(id="squash", name="Summer squash", unit="lb", units="lb", drip=True,
+    dict(id="squash", letter="S", name="Summer squash", unit="lb", units="lb", drip=True,
          yield_=11800, dry=0.85, price=1.75, cost=4000, hours=[0, 50, 125, 140, 125, 60, 0], demand=1400,
          budget_yield=18000, budget_hours=330, active=[0, 1, 1, 1, 1, 1, 0]),
-    dict(id="kale", name="Kale", unit="bunch", units="bunches", drip=True,
+    dict(id="kale", letter="K", name="Kale", unit="bunch", units="bunches", drip=True,
          yield_=9000, dry=0.90, price=3.50, cost=4300, hours=[80, 90, 45, 15, 45, 90, 85], demand=1100,
          budget_yield=15000, budget_hours=180, active=[1, 1, 1, 1, 1, 1, 1]),
-    dict(id="sweetpotato", name="Sweet potatoes", unit="lb", units="lb", drip=False,
+    dict(id="sweetpotato", letter="P", name="Sweet potatoes", unit="lb", units="lb", drip=False,
          yield_=14700, dry=0.85, price=1.75, cost=3500, hours=[0, 20, 80, 30, 20, 110, 90], demand=1700,
          budget_yield=17000, budget_hours=125, active=[0, 1, 1, 1, 1, 1, 1]),
-    dict(id="watermelon", name="Watermelon", unit="melon", units="melons", drip=False,
+    dict(id="watermelon", letter="W", name="Watermelon", unit="melon", units="melons", drip=False,
          yield_=1475, dry=0.60, price=6.00, cost=3300, hours=[0, 45, 50, 60, 75, 20, 0], demand=200,
          budget_yield=2000, budget_hours=260, active=[0, 1, 1, 1, 1, 0, 0]),
 ]
@@ -296,7 +297,8 @@ def farm_data(rows):
     return {
         "farm": FARM,
         "months": MONTHS,
-        "crops": [{"id": c["id"], "name": c["name"], "unit": c["unit"], "units": c["units"], "drip": c["drip"]}
+        "crops": [{"id": c["id"], "letter": c["letter"], "name": c["name"], "unit": c["unit"], "units": c["units"],
+                   "drip": c["drip"]}
                   for c in CROPS],
         "plans": {"season1": {cid: v[0] for cid, v in PLANTED.items()},
                   "season3": {cid: v[2] for cid, v in PLANTED.items()}},

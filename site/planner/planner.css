@@ -1,7 +1,8 @@
-/* Plan Next Season. Colors follow the site theme: NC State red for actions, aqua for what fits or sold, orange for
+/* Plan Next Season, part 4 of the guide. Each part sits in a .pl block, and its layout follows that
+   block's width (container queries), not the window's. Colors follow the site theme: NC State red for actions, aqua for what fits or sold, orange for
    anything over a limit or not sold. Nothing relies on color alone: every bar has its number in words beside it, and
    the status line says what doesn't fit. */
-.pl { --pl-red: #CC0000; --pl-red-dk: #990000; --pl-aqua: #008473; --pl-orange: #D14905; --pl-ink: #1A1A1A;
+.pl { container-type: inline-size; --pl-red: #CC0000; --pl-red-dk: #990000; --pl-aqua: #008473; --pl-orange: #D14905; --pl-ink: #1A1A1A;
       --pl-muted: #5C5D60; --pl-line: #E6E1DA; --pl-paper: #FAF8F5; }
 
 .pl-story { background: #FAF8F5; border-left: 5px solid #CC0000; padding: 0.8rem 1rem; border-radius: 0 10px 10px 0;
@@ -11,7 +12,7 @@
 
 /* What her records said */
 .pl-rec-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.7rem; margin: 0.6rem 0 1rem; }
-@media (max-width: 900px) { .pl-rec-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 900px) { .pl-rec-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .pl-rec-card { background: #FFF; border: 1px solid var(--pl-line); border-radius: 10px; padding: 0.6rem 0.8rem; }
 .pl-rec-label { margin: 0; font-size: 0.82rem; font-weight: 600; color: var(--pl-muted); }
 .pl-rec-change { margin: 0.1rem 0 0; font-variant-numeric: tabular-nums; }
@@ -46,13 +47,13 @@
 
 /* Beside Zoom the window is narrow and the results fall below the sliders, so a one-line summary stays on screen. */
 .pl-mini { display: none; }
-@media (max-width: 900px) {
+@container (max-width: 900px) {
   .pl-mini { display: block; position: sticky; top: 0; z-index: 20; margin: 0 -0.5rem 0.6rem; padding: 0.5rem 0.8rem;
              background: var(--pl-ink); color: #FFF; font-weight: 700; border-radius: 8px; font-variant-numeric: tabular-nums; }
 }
 
 .pl-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 1.5rem 2.5rem; }
-@media (max-width: 900px) { .pl-grid { grid-template-columns: minmax(0, 1fr); } }
+@container (max-width: 900px) { .pl-grid { grid-template-columns: minmax(0, 1fr); } }
 
 .pl-crop { padding: 0.5rem 0 0.6rem; border-top: 1px solid var(--pl-line); }
 .pl-crop:first-child { border-top: 0; }
@@ -85,7 +86,7 @@
 .pl-numbers > div { background: #FFF; border: 1px solid var(--pl-line); border-radius: 10px; padding: 0.55rem 0.75rem; }
 .pl-numbers dt { font-size: 0.8rem; font-weight: 600; color: var(--pl-muted); }
 .pl-numbers dd { margin: 0; font-size: 1.45rem; font-weight: 800; color: var(--pl-ink); font-variant-numeric: tabular-nums; }
-@media (max-width: 520px) { .pl-numbers { grid-template-columns: minmax(0, 1fr); } }
+@container (max-width: 520px) { .pl-numbers { grid-template-columns: minmax(0, 1fr); } }
 .pl-notcounted { font-size: 0.82rem; color: var(--pl-muted); margin: 0 0 0.6rem; }
 
 .pl-meters p { display: flex; justify-content: space-between; margin: 0.5rem 0 0.2rem; font-size: 0.92rem; font-weight: 600; }
@@ -112,7 +113,7 @@
 .pl-sources ul { font-size: 0.92rem; }
 
 .pl-prompts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1.8rem; }
-@media (max-width: 1100px) { .pl-prompts { grid-template-columns: minmax(0, 1fr); } }
+@container (max-width: 1100px) { .pl-prompts { grid-template-columns: minmax(0, 1fr); } }
 .pl-prompt p { font-size: 0.92rem; color: var(--pl-muted); }
 .pl-promptbox { position: relative; background: #111; border-radius: 10px; padding: 2.4rem 1rem 0.9rem; }
 .pl-promptbox pre { margin: 0; background: transparent; border: 0; color: #F5F5F5; font-size: 0.82rem;
@@ -121,3 +122,33 @@
 .pl-copy { position: absolute; top: 0.45rem; right: 0.55rem; border: 0; border-radius: 999px; background: var(--pl-red);
            color: #FFF; font-weight: 700; font-size: 0.8rem; padding: 0.12rem 0.85rem; cursor: pointer; }
 .pl-copy:focus-visible { outline: 2px solid #FFF; outline-offset: 2px; }
+
+/* Her field: the plan as 100 plots of 0.05 acre, drawn by planner.js. The crop colors come from site.scss. */
+.pl-field { margin: 0.35rem 0 0.15rem; }
+.pl-field-svg { width: 100%; height: auto; display: block; }
+.pl-field-svg g.crop > text { font-size: 11px; }
+#pl-land.pl-over { color: #A33A00; }
+.pl-crop-name .swatch { font-size: 0.8em; }
+
+/* How her tomato records become the planner's numbers (written by tools/make_figures.py). The selector names the
+   element: Bootstrap's figure.figure { display: block } would otherwise win over a lone class. */
+figure.recflow.fig { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 0.8rem 1rem; align-items: start;
+           margin: 1rem 0 1.4rem; }
+@container (max-width: 640px) {
+  figure.recflow.fig { grid-template-columns: minmax(0, 1fr); }
+  .recflow-arrow { transform: rotate(90deg); justify-self: center; }
+}
+.recflow-h { margin: 0 0 0.45rem; font-size: 0.85rem; font-weight: 700; color: var(--pl-muted); }
+.recflow-seasons { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
+.recflow-seasons li { background: #FFF; border: 1px solid var(--pl-line); border-left: 5px solid var(--crop-tomatoes);
+                      border-radius: 0 10px 10px 0; padding: 0.45rem 0.75rem; }
+.recflow-tag { display: block; font-size: 0.8rem; font-weight: 700; color: var(--pl-ink); }
+.recflow-line { display: block; font-variant-numeric: tabular-nums; }
+.recflow-sub { font-size: 0.85rem; color: var(--pl-muted); }
+.recflow-arrow { font-size: 1.7rem; color: var(--pl-muted); line-height: 1; align-self: center; }
+.recflow-nums { margin: 0; display: grid; gap: 0.45rem; }
+.recflow-nums > div { background: var(--pl-paper); border: 1px solid var(--pl-line); border-radius: 10px; padding: 0.45rem 0.75rem;
+                      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 0.8rem; align-items: baseline; }
+.recflow-nums dt { font-weight: 600; font-size: 0.92rem; color: var(--pl-ink); }
+.recflow-nums dd { margin: 0; text-align: right; font-weight: 800; color: var(--pl-ink); font-variant-numeric: tabular-nums; }
+.recflow-nums dd.recflow-from { grid-column: 1 / -1; text-align: left; font-weight: 400; font-size: 0.8rem; color: var(--pl-muted); }

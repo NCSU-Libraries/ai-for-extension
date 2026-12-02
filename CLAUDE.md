@@ -27,9 +27,12 @@ Delaware and the Delaware Department of Agriculture.
 - **UD says our point for us.** FM-242 (Nate Bruce): "Published budgets are only a general guideline... use the last
   five to ten years of available data." The page never calls budgets wrong: they're someone's typical farm, and
   records make them hers. Budget numbers use UD's budgets where UD has one.
-- **Plan next season** (`site/planner.qmd`), in three parts:
+- **One page** (decided 2026-12-02, after comparing both versions in `build/compare/`): the planner is part 4 of the
+  guide, not a page of its own. Its three parts are sections 4.1 to 4.3; the interactive part widens into the empty
+  left margin, and each part's layout follows its own width (container queries), so it stacks beside Zoom.
   1. *What her records said:* season 1 to 3, left after crop costs $9,065 to $17,673, July field hours 174 to 97, not
-     sold at market 46% to 19%, on fewer acres. A per-crop table of harvested against sold.
+     sold at market 46% to 19%, on fewer acres. Her tomato rows turned into the planner's numbers (a drawing), and a
+     per-crop table of harvested against sold.
   2. *Plan season 4,* four buttons: (1) her season-1 plan on published budgets fits on paper and "leaves" $38,779 if
      she sold everything; (2) the same plan on her numbers leaves $13,460; (3) the best plan on her numbers leaves
      $17,724 on 1.2 acres, almost her season-3 plan: her market, not her land, is the limit; (4) a second market day
@@ -42,29 +45,35 @@ Delaware and the Delaware Department of Agriculture.
 - **Any AI tool.** UD's approved list is Copilot, Gemini and NotebookLM (no Claude); DSU's use of Claude isn't
   publicly confirmed; state staff may put no state data into public tools. The made-up records are safe to paste;
   the page says what to do with a real farmer's.
+- **Pictures from the farm's own numbers** (2026-12-02): a map of her 5 acres in Welcome (season 3 as 100 plots of
+  0.05 acre, the drip line as the top row), UD's tomato budget as a waterfall in part 1, her tomato records becoming
+  the planner's numbers in 4.1, and the planner's land as the same 100-plot field, filling as the sliders move. The
+  six crop colors passed the dataviz validator on every pair against white (15.8 at worst for normal vision, 7.1 for
+  color blindness), so every plot also carries its crop's letter (T, C, S, K, P, W).
 - **Accessible:** native range inputs with value text, a status line read once the sliders settle, the chart's
-  numbers as a table, nothing said by color alone; a pinned one-line summary below 900px (a browser beside Zoom).
-  axe: no violations at any step.
+  numbers as a table, nothing said by color alone (crop letters, legends, a title on every drawing); a pinned
+  one-line summary when the planner is narrow (a browser beside Zoom). axe: no violations at any step.
 
 ## Layout
 
 | Path | Contents |
 | --- | --- |
-| `site/index.qmd` | The guide: Welcome (what you can paste, by employer), 1 Budget a crop (CRAFT prompt, checked against UD's 2026 small-scale tomato budget), 2 Plan a garden (frost date against UD's fact sheet), 3 From notes to records (a made-up voice note, then a rules follow-up), 4 What records do in the long run (the season 1 to 3 table, the planner's four steps, NAP and WFRP), 5 Wrapping up (three habits, teach it yourself), Reference |
-| `site/planner.qmd` | The planner page's HTML; `site/planner/planner.js` and `planner.css` do the work |
-| `site/planner/farm-data.js` | Generated: the farm, the crops, and the two sets of numbers |
+| `site/index.qmd` | The whole site, one page: Welcome (the farm map, what you can paste, by employer), 1 Budget a crop (CRAFT prompt, checked against UD's 2026 small-scale tomato budget and its waterfall), 2 Plan a garden (frost date against UD's fact sheet), 3 From notes to records (a made-up voice note, then a rules follow-up), 4 What records do in the long run (4.1 to 4.3 are the planner; 4.4 NAP and WFRP), 5 Wrapping up (three habits, teach it yourself), Reference (with the made-up farm's sources) |
+| `site/planner/planner.js`, `planner.css` | The planner in part 4: the records cards and table, the four steps, the sliders, the field view, the hours chart, the three prompts. It finds its parts anywhere on the page by their `pl-` ids |
+| `site/planner/farm-data.js` | Generated: the farm, the crops (with their letters), and the two sets of numbers |
 | `site/downloads/farm-records.{csv,xlsx}` | Generated: one row per crop per season |
 | `site/_variables.yml` | Generated block: farm facts the pages quote |
 | `tools/make_data.py` | All the farm's numbers live here, with their sources. Checks the story (season 1 fits on paper, season 3 leaves some of every crop unsold, about $900 a market day...) and stops if a change breaks it. Byte-identical outputs |
 | `tools/quarto.sh`, `check_links.py`, `shoot.mjs` | Copied from `../textiles-seminar` |
-| `tools/make_figures.py` | Draws `site/_fig-budget.md` (each AI tool's budget against UD's) and `site/_fig-frost.md` (the frost-date timeline) as inline SVG from `_variables.yml` |
+| `tools/make_figures.py` | Draws `site/_fig-budget.md` (each AI tool's budget against UD's), `_fig-frost.md` (the frost-date timeline), `_fig-waterfall.md` (UD's budget, step by step), `_fig-farm.md` (the farm map) and `_fig-records.md` (tomato records to planning numbers) from `_variables.yml` and `farm-data.js`. It recomputes the records drawing's numbers from the rows and stops if they disagree with the planner's |
+| `site/theme/site.scss` | The theme. `$crop-colors` holds the six crop colors once, as CSS variables the planner also reads |
 | `site/theme/callouts.html` | Gives Quarto's collapsible boxes button semantics and keyboard access, and names the navbar landmark |
 
 ## Commands
 
 ```bash
 uv run --with openpyxl python -I tools/make_data.py   # rebuild the farm data
-uv run --with pyyaml python -I tools/make_figures.py # redraw the guide's two charts from _variables.yml
+uv run --with pyyaml python -I tools/make_figures.py # redraw the five figures (after make_data.py or the variables)
 tools/quarto.sh render site      # build into site/_site (Docker must be running)
 tools/quarto.sh preview site     # http://localhost:4848
 node tools/shoot.mjs build/shots.json   # screenshots of the planner in four states
@@ -73,12 +82,16 @@ node tools/shoot.mjs build/shots.json   # screenshots of the planner in four sta
 ## Keeping things consistent
 
 - **Numbers come from `make_data.py`,** never typed into a page. The records numbers are worked out from the season
-  rows, so the planner and the downloads always agree. `make_data.py` also ports the planner's search, so the guide
-  quotes the planner's four steps from variables (`planner.*`), and checks them.
+  rows, so the planner and the downloads always agree. `make_data.py` also ports the planner's search and checks
+  its four steps' results (`planner.*` and `story.*` in `_variables.yml`). Since the planner moved into the guide, the
+  page shows those numbers live and doesn't quote the variables; they stay as a check and a source for slides.
 - **Source facts live in the hand-kept top of `site/_variables.yml`** (UD's tomato budget, UD's frost dates, NAP and
   WFRP), each block with the date it was checked. Recheck them the week before the session.
-- **"What we got" boxes report real runs** (Gemini and ChatGPT signed out, Claude; 2026-11-20, `instructor/dry-run.md`).
-  Copilot hasn't run yet (needs NC State sign-in). Rerun the week before the session: tools change.
+- **"What we got" boxes report real runs** (Copilot on an NC State account, Gemini and ChatGPT signed out, Claude;
+  2026-11-20, `instructor/dry-run.md`). Rerun them before teaching again: tools change.
+- **A crop's color lives in `site.scss`, its letter in `make_data.py`'s `CROPS`.** The farm map, the legends and the
+  planner's field all read those two, so they can't drift apart. Run the dataviz validator again before changing a
+  color.
 - **The planner holds no farm numbers;** it reads `window.FARM`.
 - **A prompt goes on a page only after it has run** in at least Claude, Gemini and Copilot. Record runs in
   `instructor/dry-run.md`.
@@ -91,6 +104,11 @@ node tools/shoot.mjs build/shots.json   # screenshots of the planner in four sta
   warning on the planner is harmless.
 - Checking the optimizer: an exhaustive numpy check (meet in the middle over all 85.8M plans) lives in the session
   scratchpad, not the repo; rewrite it if needed. Its last run matched the page in all three modes.
+- Quarto adds Bootstrap's `figure` class to every `<figure>`, and `figure.figure { display: block }` beats a lone
+  class. Name the element in the selector (`figure.recflow.fig`).
+- If `tools/quarto.sh` fails with "exec format error", Docker Desktop has lost its Intel emulation (it happened on
+  2026-11-24): turn on Settings → General → "Use Rosetta for x86_64/amd64 emulation on Apple Silicon".
+- An axe run that replaces `document.body` makes the planner's delayed screen-reader announcement throw; harmless.
 
 ## Git
 

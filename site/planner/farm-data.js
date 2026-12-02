@@ -40,6 +40,7 @@ window.FARM = {
  "crops": [
   {
    "id": "tomatoes",
+   "letter": "T",
    "name": "Tomatoes",
    "unit": "lb",
    "units": "lb",
@@ -47,6 +48,7 @@ window.FARM = {
   },
   {
    "id": "corn",
+   "letter": "C",
    "name": "Sweet corn",
    "unit": "dozen",
    "units": "dozen",
@@ -54,6 +56,7 @@ window.FARM = {
   },
   {
    "id": "squash",
+   "letter": "S",
    "name": "Summer squash",
    "unit": "lb",
    "units": "lb",
@@ -61,6 +64,7 @@ window.FARM = {
   },
   {
    "id": "kale",
+   "letter": "K",
    "name": "Kale",
    "unit": "bunch",
    "units": "bunches",
@@ -68,6 +72,7 @@ window.FARM = {
   },
   {
    "id": "sweetpotato",
+   "letter": "P",
    "name": "Sweet potatoes",
    "unit": "lb",
    "units": "lb",
@@ -75,6 +80,7 @@ window.FARM = {
   },
   {
    "id": "watermelon",
+   "letter": "W",
    "name": "Watermelon",
    "unit": "melon",
    "units": "melons",

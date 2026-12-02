@@ -2,6 +2,11 @@
 title: "Working with Farm Data"
 subtitle: "AI 101 for Extension: the data hour"
 author: "NC State University Libraries · Data Science Services"
+css: planner/planner.css
+include-after-body:
+  text: |
+    <script src="planner/farm-data.js"></script>
+    <script src="planner/planner.js"></script>
 ---
 
 [{{< var event.name >}} · {{< var event.date >}} · {{< var event.time >}}, {{< var event.format >}}]{.small-muted}
@@ -41,6 +46,8 @@ We follow one farmer through the hour: the beginning farmer from Kristy's CRAFT 
 {{< var farm.acres >}} acres in Kent County, Delaware, with sandy loam and a drip line that covers about an acre. She
 sells at one weekly farmers market, started with {{< var farm.cash >}}, and works alone. She's made up, and so are
 her records.
+
+{{< include _fig-farm.md >}}
 
 By the end of this hour you will be able to:
 
@@ -136,6 +143,10 @@ UD Cooperative Extension publishes a budget for exactly this: the small-scale bu
 | Left at the end | {{< var ud-tomato.left >}} |
 | Her hours | {{< var ud-tomato.hours >}}: {{< var ud-tomato.hours-garden >}} growing and {{< var ud-tomato.hours-market >}} at market, counted at $0 |
 | Break-even price | {{< var ud-tomato.breakeven >}} a pound |
+
+Step by step, UD's numbers go from what she sells to what's left:
+
+{{< include _fig-waterfall.md >}}
 
 Ask three questions of any budget, from an AI or anyone else.
 
@@ -338,57 +349,149 @@ which keeps sales and marketing costs for up to five markets.
 
 [Question 4: How is collecting data helping her in the long run?]{.question}
 
-Our farmer kept three simple records for three seasons: a tally at each market (brought, sold, took home), her
-receipts, and one logged week of field hours each month. Here's what changed between her first season and her
-third.
+In season 1 our farmer planned from published crop budgets. Since then she has kept three simple records: a tally at
+each market (brought, sold, took home), her receipts, and one logged week of field hours each month, by crop. She
+keeps her crop costs under {{< var farm.cash >}} a season. Now she's planning season 4.
 
-:::: {.stat-cards}
-::: {.stat}
-[Left after crop costs]{.stat-label}
-[{{< var story.s1-kept >}}]{.stat-from}[ in season 1, ]{.visually-hidden}[→]{.stat-arrow aria-hidden="true"} [{{< var story.s3-kept >}}]{.stat-to}[ in season 3]{.visually-hidden}
+## What her records said {#sec-records}
+
+::: {.pl}
+```{=html}
+<div id="pl-rec-cards" class="pl-rec-cards"></div>
+```
+
+Fewer acres, about half the July hours, and about twice as much left after crop costs. Season 2 was the dry one: her
+drip covers tomatoes, squash and kale, and the other crops had no irrigation.
+
+Every number the planner uses comes from rows like these. Here is how her tomato records become its numbers.
+
+{{< include _fig-records.md >}}
+
+```{=html}
+<details class="pl-details">
+  <summary>Each crop, season by season: harvested and sold at market</summary>
+  <div class="table-responsive"><table id="pl-rec-table" class="table table-sm pl-rec-table" data-quarto-disable-processing="true"></table></div>
+</details>
+```
+
+[Her records as a spreadsheet (XLSX)](downloads/farm-records.xlsx) · [as CSV](downloads/farm-records.csv)
 :::
-::: {.stat}
-[Field hours in July]{.stat-label}
-[{{< var story.s1-july >}}]{.stat-from}[ in season 1, ]{.visually-hidden}[→]{.stat-arrow aria-hidden="true"} [{{< var story.s3-july >}}]{.stat-to}[ in season 3]{.visually-hidden}
-:::
-::: {.stat}
-[Not sold at her market]{.stat-label}
-[{{< var story.s1-not-sold >}}]{.stat-from}[ in season 1, ]{.visually-hidden}[→]{.stat-arrow aria-hidden="true"} [{{< var story.s3-not-sold >}}]{.stat-to}[ in season 3]{.visually-hidden}
-:::
-::: {.stat}
-[Acres planted]{.stat-label}
-[{{< var story.s1-acres >}}]{.stat-from}[ in season 1, ]{.visually-hidden}[→]{.stat-arrow aria-hidden="true"} [{{< var story.s3-acres >}}]{.stat-to}[ in season 3]{.visually-hidden}
-:::
-::::
 
 ## Plan season 4 {#sec-plan}
 
-The [Plan next season](planner.qmd) page walks through her plans in four steps.
+::: {.pl .column-screen-inset-left}
+```{=html}
+<ol class="pl-steps" aria-label="Try this, in order">
+  <li><button type="button" class="pl-step" data-step="1"><span class="pl-step-n">1</span> Season 1, on paper</button></li>
+  <li><button type="button" class="pl-step" data-step="2"><span class="pl-step-n">2</span> The same plan, with her numbers</button></li>
+  <li><button type="button" class="pl-step" data-step="3"><span class="pl-step-n">3</span> The best plan for season 4</button></li>
+  <li><button type="button" class="pl-step" data-step="4"><span class="pl-step-n">4</span> What if: a second market</button></li>
+</ol>
+<p id="pl-note" class="pl-note" tabindex="-1" hidden></p>
 
-[![](images/planner-steps.png){.shot fig-alt="The Plan next season page. Four numbered step buttons sit above sliders for six crops. On the right, the plan's result: what's left after crop costs, a dry-year figure, and a bar chart of field hours by month against the hours she has."}](planner.qmd)
+<fieldset class="pl-set">
+  <legend>Plan with which numbers?</legend>
+  <label><input type="radio" name="pl-set" value="budget"> Published budgets</label>
+  <label><input type="radio" name="pl-set" value="records"> Her own numbers</label>
+  <label class="pl-second"><input type="checkbox" id="pl-second"> Add a second market day</label>
+  <p id="pl-setnote" class="pl-setnote"></p>
+</fieldset>
 
-| Step | What it shows |
-| --- | --- |
-| 1 Season 1, on paper | Her first plan, from published budgets, fits. If she sold everything, it would leave {{< var story.s1-promised >}}. On paper its July needs {{< var story.s1-july-paper >}} field hours; her real first July took {{< var story.s1-july >}}. |
-| 2 The same plan, with her numbers | It leaves {{< var planner.s1-records >}} at today's prices and market, and August runs a little over. Her yields are lower than the budgets', and her market doesn't buy it all. |
-| 3 The best plan for season 4 | {{< var planner.best >}}, on {{< var planner.best-acres >}} of her {{< var farm.acres >}} acres. Her market, not her land, is the limit. |
-| 4 What if: a second market | {{< var planner.second >}}, before the second market's fees. July and August fill up, so her hours become the limit. |
+<p id="pl-mini" class="pl-mini" aria-hidden="true"></p>
+<div class="pl-grid">
+  <section class="pl-left" aria-labelledby="pl-crops-h">
+    <h3 id="pl-crops-h">How much of each crop?</h3>
+    <div id="pl-crops"></div>
+    <div class="pl-actions">
+      <button type="button" id="pl-best" class="pl-btn pl-btn-main">Find the best plan</button>
+      <button type="button" id="pl-clear" class="pl-btn">Clear</button>
+    </div>
+    <p id="pl-search" class="pl-search" tabindex="-1" hidden></p>
+  </section>
 
-The **Find the best plan** button is arithmetic, not AI. It checks every plan, skipping groups that can't fit or
-can't beat the best so far, and keeps the best one that fits. "Left after crop costs" doesn't count her labor, her
-market days, equipment or market fees.
+  <section class="pl-right" aria-labelledby="pl-res-h">
+    <h3 id="pl-res-h">What the plan does</h3>
+    <p id="pl-status" class="pl-status"></p>
+    <p id="pl-live" class="visually-hidden" role="status" aria-live="polite"></p>
+    <dl class="pl-numbers">
+      <div><dt>Left after crop costs</dt><dd id="pl-kept"></dd></div>
+      <div><dt>In a dry year like season 2</dt><dd id="pl-dry"></dd></div>
+      <div><dt>Per field hour</dt><dd id="pl-perhour"></dd></div>
+    </dl>
+    <p class="pl-notcounted">Not counted: her own labor, market days, equipment, market fees, land.</p>
+    <div class="pl-meters">
+      <p><span>Land</span> <span id="pl-land"></span></p>
+      <div id="pl-field" class="pl-field"></div>
+      <p><span>Crop costs</span> <span id="pl-cash"></span></p>
+      <div class="pl-meter" aria-hidden="true"><div id="pl-cash-bar"></div></div>
+    </div>
+    <h4 class="pl-chart-h">Field hours by month</h4>
+    <p class="pl-legend"><span class="pl-key pl-key-bar"></span> the plan needs
+      <span class="pl-key pl-key-have"></span> she has
+      <span class="pl-key pl-key-over"></span> over</p>
+    <div id="pl-chart" class="pl-chart"></div>
+    <details class="pl-details">
+      <summary>The hours as a table</summary>
+      <table id="pl-hours-table" class="table table-sm" data-quarto-disable-processing="true">
+        <thead><tr><th scope="col">Month</th><th scope="col">Plan needs</th><th scope="col">She has</th><th scope="col"></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </details>
+  </section>
+</div>
+```
+:::
 
-We also gave her numbers to two Claude models, Sonnet and Haiku, through the API with no web or tools, on
+## Bring in your AI tool {#sec-ai}
+
+::: {.pl}
+```{=html}
+<div class="pl-prompts">
+  <div class="pl-prompt">
+    <h3>What do her records say?</h3>
+    <p>Her records, with three questions. Check its market numbers against season 3's "sold" in the crop table above. A season that sold out doesn't measure her market.</p>
+    <div class="pl-promptbox"><button type="button" class="pl-copy" data-copy="pl-records-text">Copy</button>
+      <pre id="pl-records-text" tabindex="0" role="region" aria-label="Prompt: what do her records say"></pre></div>
+  </div>
+  <div class="pl-prompt">
+    <h3>Ask for a plan, then check it here</h3>
+    <p>This prompt changes with the numbers you choose above. Set the sliders to its plan: does it fit? Then switch the numbers and ask again.</p>
+    <div class="pl-promptbox"><button type="button" class="pl-copy" data-copy="pl-ask-text">Copy</button>
+      <pre id="pl-ask-text" tabindex="0" role="region" aria-label="Prompt: ask for a plan"></pre></div>
+  </div>
+  <div class="pl-prompt">
+    <h3>Ask it to argue against the plan</h3>
+    <p>This prompt changes with the plan on the sliders.</p>
+    <div class="pl-promptbox"><button type="button" class="pl-copy" data-copy="pl-argue-text">Copy</button>
+      <pre id="pl-argue-text" tabindex="0" role="region" aria-label="Prompt: argue against the plan"></pre></div>
+  </div>
+</div>
+```
+:::
+
+::: {.callout-note collapse="true" icon=false}
+## What we got
+
+We gave her numbers to two Claude models, Sonnet and Haiku, through the API with no web or tools, on
 November 19, and asked for the best plan, for one market and for two. Each time they found the same plan as the
 button and showed their work. In an earlier version of the farm, one of them got the total acres wrong. So check the
 totals and the hours yourself, whatever tool gives you the plan.
 
 We gave Gemini her records, too. It found that her market, not her yields, limits her sales, and that the crops
 without irrigation lost more in the dry year. (Corn and watermelon did; her sweet potatoes held up as well as her
-drip crops.) It also counted season 2's
-sweet corn, which sold out, as a measure of her market. A sold-out season tells you what she grew, not what her market
-would buy. The planner page has prompts for asking an AI about her records, for asking it for a plan with either set
-of numbers, and for asking it to argue against her plan.
+drip crops.) It also counted season 2's sweet corn, which sold out, as a measure of her market. A sold-out season
+tells you what she grew, not what her market would buy.
+:::
+
+::: {.callout-warning}
+## Gotcha: real farmers' numbers
+
+This farm is made up, so its records are safe to paste anywhere. A real farmer's are not. Before you paste them,
+take out names and places, round the money, and use the AI tool your institution approves. At UD, public tools may
+take only public (Level I) data; the State of Delaware's AI policy keeps state data out of public tools.
+:::
+
+<noscript><p>The planner needs JavaScript. Her records are in the spreadsheet linked above.</p></noscript>
 
 ## Records count off the farm too {#sec-offfarm}
 
@@ -421,7 +524,7 @@ Each part works on its own, with farmers, gardeners or colleagues.
 | Budget a crop | 15 minutes | The budget prompt, and an Extension budget for the same crop | Which number would you check first? |
 | Plan a garden | 15 minutes | The garden prompt, and your county's frost dates | Which frost date did the AI use, and where from? |
 | From notes to records | 10 minutes | Our voice note, or a farmer's own with names taken out | What did the AI add or leave out? |
-| Plan next season | 15 minutes | The planner page | What would you tell her next? |
+| Plan next season | 15 minutes | Part 4 of this page | What would you tell her next? |
 
 Before you teach a part, run its prompts yourself in the tool your group will use. Tools change, and so do their
 answers. Start with our made-up farm. Move to a farmer's own numbers only in a tool your institution approves, with
@@ -462,4 +565,24 @@ names taken out.
 - Northeast SARE, [Farm Business Management](https://northeast.sare.org/sare-category/farm-business-management)
   and [The Basics of Farm Business Planning](https://www.sare.org/resources/the-basics-of-farm-business-planning/)
 
-The planner page lists the sources behind the made-up farm's numbers.
+## The made-up farm's numbers {#sources-farm .unnumbered}
+
+The farm and its records are made up for teaching. The numbers are in the range of these sources:
+
+- **Budget yields:** UD Small-Scale Tomato Budget 2026 (80 plants per 1,000 sq ft, 8 lb a plant, 75% marketed); UD
+  Sweet Corn, fresh market, hand harvested, 2025 (16,000 ears expected); University of Kentucky Center for Crop
+  Diversification small-scale budgets 2022 (squash, watermelon labor); UGA Kale 2022; USDA NASS Delaware watermelon
+  2024.
+- **Budget hours:** season totals from small-scale budgets, crop by crop (UK CCD for tomatoes, squash, sweet potatoes
+  and watermelon; UK CCD's leafy greens profile for kale; about 100 hours for sweet corn). Yields and hours often come
+  from different budgets. Published labor for one crop varies a lot: UD's 1,000 sq ft tomato budget works out to
+  several thousand hours an acre. That's one more reason to keep your own.
+- **Her prices:** Kentucky farmers-market averages, 2023 to 2025 (UK CCD).
+- **Her market:** about $900 a market day by season 3; Cornell's 2016 survey found $905 for vegetable vendors.
+- **Not sold at market:** about a fifth by season 3; growers in a Vermont survey sold about 81% of what they picked.
+- **Our estimates:** hours by month, and what the dry summer did.
+- **Using records:** UD fact sheet FM-242, *Creating and Using Enterprise Budgets*: “Published budgets are only a
+  general guideline. Producers should develop budgets based on their own specific situation.”
+
+The planner runs in your browser and sends nothing anywhere. The prompts are different: what you paste into an AI
+tool leaves your computer.

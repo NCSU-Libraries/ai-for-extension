@@ -186,6 +186,32 @@ main .qcard-h { font-size: 1rem; margin: 0.35rem 0 0.3rem; }
 .fig-svg .fig-key { fill: #4156A1; font-weight: 800; }
 .fig-svg .fig-value { font-size: 13.5px; font-weight: 800; fill: #1A1A1A; }
 .fig-svg .fig-note { font-size: 12px; fill: $ncsu-md-gray; }
+.fig-caption { font-size: 0.88rem; color: $ncsu-md-gray; margin-top: 0.35rem; }
+
+// Crop colors (2026-12-02), shared by the farm map (tools/make_figures.py) and the planner's field view (planner.js),
+// which reads them as CSS variables. Checked with the dataviz validator on every pair against white: 15.8 at worst
+// for normal vision, 7.1 at worst for color blindness, so every plot also carries its crop's letter. Each letter is
+// white or near-black, whichever passes 4.5:1 on its fill.
+$crop-colors: (tomatoes: (#D6336C, #FFFFFF), corn: (#F2A600, #0B0B0B), squash: (#4156A1, #FFFFFF),
+  kale: (#008A17, #FFFFFF), sweetpotato: (#9B4DCA, #FFFFFF), watermelon: (#EE7FAC, #0B0B0B), empty: (#E4DED3, #5C5D60));
+:root {
+  @each $id, $c in $crop-colors { --crop-#{$id}: #{nth($c, 1)}; --crop-#{$id}-ink: #{nth($c, 2)}; }
+}
+@each $id, $c in $crop-colors {
+  g.crop-#{$id} > rect { fill: var(--crop-#{$id}); }
+  g.crop-#{$id} > text { fill: var(--crop-#{$id}-ink); }
+  .swatch.crop-#{$id} { background: var(--crop-#{$id}); color: var(--crop-#{$id}-ink); }
+}
+g.crop > text { font-family: $font-family-sans-serif; font-size: 12.5px; font-weight: 800; text-anchor: middle;
+  pointer-events: none; }
+.swatch { display: inline-flex; align-items: center; justify-content: center; width: 1.35em; height: 1.35em;
+  border-radius: 3px; font-size: 0.75em; font-weight: 800; line-height: 1; vertical-align: 0.12em; margin-right: 0.45em; }
+.swatch.crop-empty { box-shadow: inset 0 0 0 1px #CFC6B6; }
+.fig-svg .fig-drip { fill: #E8EEF8; }
+.fig-legend { list-style: none; padding: 0; margin: 0.55rem 0 0; display: flex; flex-wrap: wrap; gap: 0.35rem 1.3rem;
+  font-size: 0.9rem; }
+.fig-legend li { display: inline-flex; align-items: center; }
+.fig-legend-n { color: $ncsu-md-gray; margin-left: 0.3em; font-variant-numeric: tabular-nums; }
 
 // Voice note to tally row
 .vn { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.1fr); gap: 0.9rem; align-items: center;
@@ -198,16 +224,6 @@ main .qcard-h { font-size: 1rem; margin: 0.35rem 0 0.3rem; }
 .vn-row { width: 100%; border-collapse: collapse; font-size: 0.92rem; background: #FFF; border: 1px solid #E6E1DA; }
 .vn-row th, .vn-row td { padding: 0.35rem 0.5rem; border-bottom: 1px solid #E6E1DA; text-align: left; }
 .vn-row th { background: #F6F4F0; font-weight: 700; }
-
-// Season 1 against season 3
-.stat-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.7rem; margin: 1rem 0 1.4rem; }
-@media (max-width: 900px) { .stat-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.stat { border: 1px solid #E6E1DA; border-radius: 10px; padding: 0.6rem 0.8rem; background: #FFF; }
-.stat p { margin: 0; }
-.stat-label { display: block; font-size: 0.82rem; font-weight: 600; color: $ncsu-md-gray; }
-.stat-from { font-size: 1.05rem; color: $ncsu-md-gray; font-variant-numeric: tabular-nums; }
-.stat-arrow { color: $ncsu-md-gray; margin: 0 0.2rem; }
-.stat-to { font-size: 1.5rem; font-weight: 800; color: #1A1A1A; font-variant-numeric: tabular-nums; }
 
 // Three habits
 .habits { list-style: none; padding: 0; margin: 0.8rem 0 1rem; display: grid; gap: 0.6rem; }

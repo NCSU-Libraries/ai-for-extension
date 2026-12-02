@@ -19,11 +19,6 @@ website:
     logo: images/lib_logo_white.png
     logo-alt: "NC State University Libraries"
     title: false
-    left:
-      - href: index.qmd
-        text: Guide
-      - href: planner.qmd
-        text: Plan next season
   page-footer:
     left: "NC State University Libraries · [Data Science Services](https://www.lib.ncsu.edu/staff/department/data-science-services)"
     right: "Content [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · Code MIT · The farm is made up for teaching"

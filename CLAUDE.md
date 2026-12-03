@@ -33,7 +33,8 @@ Delaware and the Delaware Department of Agriculture.
   left margin, and each part's layout follows its own width (container queries), so it stacks beside Zoom. What's
   needed only before or after the session folds: Before we start, the Extra boxes and the Reference lists (2026-12-02).
   A second page, the map (`map.html`), is only for screen sharing: the hour's steps in big type, in a narrow window
-  beside the presenter's AI chat.
+  beside the presenter's AI chat. The navbar's one link, **Map**, opens it, and the logo goes back to the guide; the
+  navbar never folds into a menu button (`collapse: false`).
   1. *What her records said:* season 1 to 3, left after crop costs $9,065 to $17,673, July field hours 174 to 97, not
      sold at market 46% to 19%, on fewer acres. Her tomato rows turned into the planner's numbers (a drawing), and a
      per-crop table of harvested against sold.
@@ -76,7 +77,7 @@ Delaware and the Delaware Department of Agriculture.
 | `site/video/{budget,garden,notes}.mp4`, `site/_vid-*.md` | Each part's "watch it" video in its "What we got" box: the guide's prompt run in a real AI tool, free and signed out, then the guide's checks over the answer. `tools/record-ai.mjs tools/videos/<name>.json` records one and writes its transcript; the config holds the tool, the prompts' anchors, the captions and the patterns that find each check's passage |
 | `site/video/calculator.mp4`, `site/_vid-calculator.md` | The 4.3 video, its poster, and its transcript, all written by `tools/record-calculator.mjs` from the real pages; the numbers its captions state are in `tools/calculator-video.json` |
 | `site/theme/site.scss` | The theme. `$crop-colors` holds the six crop colors once, as CSS variables the planner also reads |
-| `site/theme/callouts.html` | Gives Quarto's collapsible boxes button semantics and keyboard access, opens a folded box when a link points at it (`#setup`, `#sources`), and names the navbar landmark |
+| `site/theme/callouts.html` | Gives Quarto's collapsible boxes button semantics and keyboard access, opens a folded box when a link points at it (`#setup`, `#sources`), names the navbar landmark, and hides the Map link's icon from screen readers (Quarto draws it as an unnamed image) |
 
 ## Commands
 

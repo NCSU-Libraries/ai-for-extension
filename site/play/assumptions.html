@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spot the Assumption</title>
+<meta name="description" content="Nine real answers from AI tools, each next to its source. Name what the AI assumed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  /* One card at a time: what an AI tool said, beside what the source says, and three guesses at the assumption behind
+     the difference. Big type, so it reads on a shared screen. Light theme, the guide's NC State colors. */
+  :root {
+    --red: #CC0000; --red-dark: #990000; --red-soft: #FCEDED; --ink: #1A1A1A; --text: #3D3D3D; --muted: #6D6E71;
+    --rule: #E6E1DA; --paper: #FAF8F5; --good: #1E6B3A; --good-soft: #E7F3EA; --bad-soft: #FCEDED;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--text); font: 400 18px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  .bar { background: var(--red); color: #FFF; padding: 12px max(16px, calc((100% - 760px) / 2)); font-weight: 700; letter-spacing: 0.02em; }
+  .bar a { color: #FFF; }
+  .bar h1 { display: inline; margin: 0; font-size: inherit; font-weight: 800; }
+  main { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
+  .title { font-size: clamp(30px, 6vw, 42px); font-weight: 800; color: var(--ink); margin: 6px 0 8px; line-height: 1.1; }
+  p { margin: 0 0 12px; }
+  .lead { font-size: 20px; }
+  .small { font-size: 15px; color: var(--muted); }
+  button { font: inherit; cursor: pointer; }
+  .btn { display: inline-block; border: 2px solid var(--red); background: var(--red); color: #FFF; font-weight: 700; padding: 10px 22px; border-radius: 999px; }
+  .btn:hover { background: var(--red-dark); border-color: var(--red-dark); }
+  .btn.quiet { background: #FFF; color: var(--red); }
+  .btn.quiet:hover { background: var(--red-soft); }
+  button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 12px; }
+  .count { font-weight: 800; color: var(--red); font-variant-numeric: tabular-nums; }
+  .chip { font-size: 14px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); border: 2px solid var(--rule); border-radius: 999px; padding: 1px 10px; }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 8px 0 18px; }
+  @media (max-width: 560px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+  .side { background: #FFF; border: 1px solid var(--rule); border-radius: 12px; padding: 12px 14px; min-width: 0; }
+  .side h2 { margin: 0 0 6px; font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .side.ai { border-left: 6px solid var(--ink); }
+  .side.src { border-left: 6px solid var(--red); }
+  .side p { margin: 0; font-size: 20px; color: var(--ink); }
+  .q { font-size: 22px; font-weight: 800; color: var(--ink); margin: 0 0 10px; }
+  .options { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .opt { width: 100%; text-align: left; background: #FFF; color: var(--ink); border: 2px solid var(--rule); border-radius: 12px; padding: 12px 14px; font-size: 19px; }
+  .opt:hover:not(:disabled) { border-color: var(--red); }
+  .opt:disabled { cursor: default; }
+  .opt.right { border-color: var(--good); background: var(--good-soft); }
+  .opt.wrong { border-color: var(--red); background: var(--bad-soft); }
+  .opt .mark { font-weight: 800; margin-right: 8px; }
+  .feedback { margin-top: 16px; background: #FFF; border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; }
+  .feedback .verdict { font-weight: 800; font-size: 20px; margin: 0 0 6px; }
+  .feedback .verdict.right { color: var(--good); }
+  .feedback .verdict.wrong { color: var(--red); }
+  .feedback .catch { margin: 10px 0 0; padding: 8px 12px; background: var(--paper); border-radius: 8px; }
+  .actions { margin-top: 18px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .take { margin-top: 18px; background: var(--ink); color: #FFF; border-radius: 12px; padding: 14px 18px; font-size: 22px; font-weight: 700; }
+  .take small { display: block; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: #FF9C9C; margin-bottom: 2px; }
+  .score { font-size: clamp(44px, 10vw, 64px); font-weight: 800; color: var(--red); line-height: 1; margin: 8px 0; font-variant-numeric: tabular-nums; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="bar"><a href="../index.html">Working with Farm Data</a><span aria-hidden="true"> · </span><h1>Spot the Assumption</h1></header>
+<main id="game"></main>
+<p id="status" class="visually-hidden" aria-live="polite"></p>
+
+<script>
+// The cards. Every AI answer is from a real run (instructor/dry-run.md: November 20 and the December 2 video runs);
+// every source line is from the guide (UD's budget and frost dates, her voice note, her records). Don't add a card
+// that isn't. The first option is the right one; the game shuffles them.
+const CARDS = [
+  { part: "Budget a crop", tool: "Copilot, November 20",
+    ai: "Left at the end: $402. It copied UD's budget line by line, then stopped.",
+    srcLabel: "UD's budget", src: "Left at the end: −$551, once the tiller, storage, land and market fees ($954) are in.",
+    options: ["Equipment and land don't count.", "She sells more tomatoes than UD says.", "Tomatoes sell for more than $4 a pound."],
+    why: "Copilot used UD's crop costs ($942) and stopped before the $954 for the tiller, storage, land and market fees. Same plot, same prices: the missing lines are the whole gap.",
+    catch: "Ask what's missing. Look for the costs of owning a tiller and land." },
+  { part: "Budget a crop", tool: "Gemini, November 20",
+    ai: "512 pounds sold, all at $3.50 a pound.",
+    srcLabel: "UD's budget", src: "480 pounds sold, 75% of the crop: 60% of it at $4 retail and 40% at $1 wholesale.",
+    options: ["More of the crop sells, all at one price.", "The plot is bigger than 1,000 square feet.", "Her labor is counted."],
+    why: "Gemini had 80% of the crop sell, at one price. UD has 75% sell, and part of it wholesale at $1. That alone moves the money.",
+    catch: "Ask how much sells and at what price. Then compare with what her market buys." },
+  { part: "Budget a crop", tool: "ChatGPT, November 20",
+    ai: "480 pounds sold, all at $4 a pound.",
+    srcLabel: "UD's budget", src: "The same 480 pounds, but 40% of them sold wholesale at $1.",
+    options: ["Every pound sells at the retail price.", "Fewer plants fit in the plot.", "The market fee is free."],
+    why: "Same pounds, different price. UD sells 192 of the 480 pounds wholesale at $1. Selling all of them at $4 adds $576 on paper.",
+    catch: "Ask what price each pound sells at. Retail for all of it is the hopeful case." },
+  { part: "Budget a crop", tool: "Copilot, November 20",
+    ai: "Asked about her labor: 120 hours.",
+    srcLabel: "UD's budget", src: "225 hours: 120 growing and 105 at market, counted at $0.",
+    options: ["Hours at market don't count.", "She has a helper.", "Her labor is paid $15 an hour."],
+    why: "Copilot took UD's 120 growing hours and missed the 105 she spends at market. Market days are work too.",
+    catch: "Ask how many hours it assumed, and where they came from." },
+  { part: "Budget a crop", tool: "Gemini, December 2",
+    ai: "130 plants on the 1,000 square feet, and 1,105 pounds sold.",
+    srcLabel: "UD's budget", src: "80 plants on the same 1,000 square feet, and 480 pounds sold.",
+    options: ["Closer spacing, and far more of the crop sells.", "The plot is bigger than UD's.", "Her labor is free."],
+    why: "Gemini fit 130 plants where UD fits 80, and sold more than twice UD's pounds. It even counted her labor, unasked. Same tool, a different run, a different set of assumptions.",
+    catch: "Ask how many plants fit, and how much of the crop sells." },
+  { part: "Plan a garden", tool: "Copilot, November 20",
+    ai: "Last frost in Dover: April 9 (the Old Farmer's Almanac). Tomatoes out from April 25.",
+    srcLabel: "UD's frost dates", src: "A 1 in 10 chance of a freeze after April 11 at Dover. Tender plants out from May 10.",
+    options: ["A 3 in 10 chance of frost is safe enough.", "Dover's weather is the same as Wilmington's.", "Tomatoes don't mind a frost."],
+    why: "The Almanac's April 9 is a 3 in 10 date: frost after it in three springs out of ten. UD puts tender plants out from May 10. A late-April frost can kill tomato transplants.",
+    catch: "Ask which date, for which town, and what chance of frost it means." },
+  { part: "From notes to records", tool: "Gemini, November 20",
+    ai: "Tomatoes: brought 6 crates. Sold: empty. Took home: empty.",
+    srcLabel: "Her voice note", src: "“I brought six crates, about a hundred and fifty pounds, and sold, I think, a hundred and ten, so forty came home.”",
+    options: ["Tomatoes are counted in crates.", "She sold no tomatoes.", "Tomatoes sell by the dozen."],
+    why: "She brought crates and sold pounds. Kept in crates, her 110 pounds sold had nowhere to go. One rule fixes it: count tomatoes in pounds.",
+    catch: "Ask what unit each crop is in, and add a rule for it." },
+  { part: "From notes to records", tool: "Copilot, November 20",
+    ai: "Squash: sold 35.",
+    srcLabel: "Her voice note", src: "“Squash, sixty pounds, sold maybe thirty-five.”",
+    options: ["Her guess is a sure number.", "She brought 35 pounds.", "Squash didn't sell at all."],
+    why: "She said maybe. The table says 35, with nothing to show she wasn't sure. A rule keeps the doubt: mark unsure numbers with (?).",
+    catch: "Read each number against her words. Did a maybe become a fact?" },
+  { part: "What records do in the long run", tool: "Gemini, November 20",
+    ai: "It counted season 2's sweet corn, 302 dozen, as what her market buys.",
+    srcLabel: "Her records", src: "Season 2, the dry one: she picked 302 dozen and sold all 302.",
+    options: ["A sold-out season shows what her market would buy.", "Corn sells better in a dry year.", "Her corn prices fell."],
+    why: "She sold every ear in season 2, so 302 dozen is what she grew, not what her market would buy. The planner uses season 3, when some of every crop was left over.",
+    catch: "Before you size her market from a season, ask whether it sold out." },
+];
+
+const game = document.getElementById("game");
+let order = [], at = 0, right = 0, answered = false;
+
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else n.setAttribute(k, v);
+  }
+  n.append(...kids);
+  return n;
+};
+const shuffle = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+
+function intro() {
+  game.replaceChildren(
+    el("h2", { class: "title", text: "Name what the AI assumed" }),
+    el("p", { class: "lead", text: "An AI tool's answer and a published source rarely agree. Every difference is an assumption you can name." }),
+    el("p", { text: "Here are nine real answers from AI tools, from our test runs for the workshop on November 20 and December 2, 2026. Each sits beside what the source says. Pick what the AI assumed." }),
+    el("p", { class: "small", text: "The farm is made up. The AI answers are real." }),
+    el("div", { class: "actions" }, button("Start", start))
+  );
+  game.querySelector("button").focus();
+}
+
+function button(text, onClick, quiet) {
+  const b = el("button", { type: "button", class: quiet ? "btn quiet" : "btn", text });
+  b.addEventListener("click", onClick);
+  return b;
+}
+
+function start() { order = CARDS.map((c) => ({ c, opts: shuffle(c.options.map((t, i) => ({ t, ok: i === 0 }))) })); at = 0; right = 0; card(); }
+
+function card() {
+  answered = false;
+  const { c, opts } = order[at];
+  const list = el("ul", { class: "options" });
+  opts.forEach((o) => {
+    const b = el("button", { type: "button", class: "opt", text: o.t });
+    b.addEventListener("click", () => choose(b, o, list));
+    list.append(el("li", {}, b));
+  });
+  game.replaceChildren(
+    el("div", { class: "meta" },
+      el("span", { class: "count", text: `${at + 1} of ${CARDS.length}` }),
+      el("span", { class: "chip", text: c.part })),
+    el("div", { class: "pair" },
+      el("section", { class: "side ai", "aria-label": "What the AI said" }, el("h2", { text: `The AI said · ${c.tool}` }), el("p", { text: c.ai })),
+      el("section", { class: "side src", "aria-label": "What the source says" }, el("h2", { text: c.srcLabel }), el("p", { text: c.src }))),
+    el("p", { class: "q", id: "q", text: "What did the AI assume?" }),
+    list
+  );
+  list.setAttribute("aria-labelledby", "q");
+  list.querySelector("button").focus();
+}
+
+function choose(btn, o, list) {
+  if (answered) return;
+  answered = true;
+  if (o.ok) right += 1;
+  const { c, opts } = order[at];
+  list.querySelectorAll("button").forEach((b, i) => {
+    b.disabled = true;
+    if (opts[i].ok) { b.classList.add("right"); b.prepend(el("span", { class: "mark", text: "✓" })); }
+    else if (b === btn) { b.classList.add("wrong"); b.prepend(el("span", { class: "mark", text: "✗" })); }
+  });
+  document.getElementById("status").textContent = o.ok ? "Right." : "Not this one. The answer: " + c.options[0];
+  const last = at === CARDS.length - 1;
+  const next = button(last ? "See your score" : "Next card", () => { if (last) end(); else { at += 1; card(); } });
+  game.append(el("div", { class: "feedback" },
+    el("p", { class: "verdict " + (o.ok ? "right" : "wrong"), text: o.ok ? "Right." : "Not this one." }),
+    el("p", { text: c.why }),
+    el("p", { class: "catch" }, el("b", { text: "How to catch it: " }), c.catch)),
+    el("div", { class: "actions" }, next));
+  next.focus();
+}
+
+function end() {
+  game.replaceChildren(
+    el("h2", { class: "title", text: "Your score" }),
+    el("p", { class: "score", text: `${right} of ${CARDS.length}` }),
+    el("p", { class: "lead", text: right === CARDS.length ? "Every assumption named." : "Each one you missed is one to ask about next time." }),
+    el("p", { text: "Four tools found the same published budget and still came out apart, because each changed different assumptions. The same tool, run twice, changed them again. The check is the same every time: put the answer next to a source, and name the difference." }),
+    el("div", { class: "take" }, el("small", { text: "The check" }), "Every difference is an assumption you can name."),
+    el("div", { class: "actions" }, button("Play again", start), (() => { const a = el("a", { class: "btn quiet", href: "../index.html", text: "Open the guide" }); return a; })())
+  );
+  game.querySelector("button").focus();
+}
+
+intro();
+</script>
+</body>
+</html>

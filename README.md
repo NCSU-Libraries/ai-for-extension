@@ -25,6 +25,7 @@ coding needed, and any AI chat tool works.
 | --- | --- |
 | `site/index.qmd` | The guide: the whole hour on one page, with the planner as part 4 |
 | `site/map.qmd`, `site/map/` | The map: the hour on one narrow screen, to share on Zoom beside an AI chat |
+| `site/play/` | Three small browser games for the curious: Frost Night, Market Day and Spot the Assumption |
 | `site/planner/` | The planner: plain JavaScript, no libraries, reading the farm from `farm-data.js` |
 | `site/downloads/` | Her three seasons of records, as CSV and XLSX |
 | `site/examples/calculator-claude.html` | The calculator Claude built from the part 4.3 prompt in a rehearsal, unchanged |

@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frost Night</title>
+<meta name="description" content="A pixel-art spring in a Dover garden: plant early tomatoes, cover them on frost nights, and decide whether to trust the AI helper's frost date.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Inter:wght@400;600;700&display=swap">
+<style>
+  /* A pixel garden on a canvas (320 by 180, scaled up without smoothing). Eight plot buttons under it mirror the
+     garden, so it plays by mouse, touch, keys or a screen reader. Panels between and after are plain HTML. The sky
+     only darkens on frost nights, so nothing flashes. Light theme, the guide's NC State red. */
+  :root {
+    --red: #CC0000; --ink: #1A1A1A; --text: #3D3D3D; --muted: #6D6E71; --rule: #E6E1DA; --paper: #FAF8F5;
+    --frost: #3B82C4; --good: #1E6B3A; color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--text); font: 400 17px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  .bar { background: var(--red); color: #FFF; padding: 12px max(16px, calc((100% - 960px) / 2)); font-weight: 700; }
+  .bar a { color: #FFF; }
+  .bar h1 { display: inline; margin: 0; font: 700 1em "Pixelify Sans", Inter, sans-serif; letter-spacing: 0.02em; }
+  main { max-width: 960px; margin: 0 auto; padding: 16px 16px 40px; }
+  .px { font-family: "Pixelify Sans", Inter, sans-serif; }
+  .hud { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; font: 700 clamp(16px, 2.3vw, 21px) Inter, system-ui, sans-serif; color: var(--ink); margin: 0 0 8px; }
+  .hud b { color: var(--red); }
+  .hud .grow { flex: 1; }
+  .hud button { font: inherit; font-size: 0.8em; border: 2px solid var(--ink); background: #FFF; border-radius: 6px; padding: 2px 10px; cursor: pointer; }
+  .screen { position: relative; border: 4px solid var(--ink); border-radius: 6px; background: #8DCEED; line-height: 0; }
+  canvas { width: 100%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; display: block; cursor: pointer; }
+  .pause { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(26, 26, 26, 0.55); color: #FFF;
+    font: 700 clamp(24px, 5vw, 44px) "Pixelify Sans", Inter, sans-serif; line-height: 1.2; text-align: center; }
+  .helper { display: flex; gap: 12px; align-items: center; margin-top: 10px; background: #FFF; border: 3px solid var(--ink); border-radius: 8px; padding: 8px 12px; min-height: 64px; }
+  .helper img { width: 42px; height: 54px; image-rendering: pixelated; flex: none; }
+  .helper p { margin: 0; flex: 1; font: 600 clamp(15px, 2.2vw, 19px)/1.35 Inter, system-ui, sans-serif; color: var(--ink); }
+  .helper .who { display: block; font: 600 12px Inter, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .plots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .plot { display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 6px 10px; border: 3px solid #5D3A17; border-radius: 6px; background: #8D6E63; color: #FFF;
+    font: 600 15px Inter, system-ui, sans-serif; cursor: pointer; text-align: left; min-height: 52px; }
+  .plot .n { font-size: 13px; }
+  .plot.alive { background: #2E7D32; border-color: #1B5E20; }
+  .plot.dead { background: #6D5A4E; border-color: #3E2723; }
+  .plot.covered { background: #E3F2FD; border-color: var(--frost); color: var(--ink); }
+  .plot:disabled { opacity: 0.55; cursor: default; }
+  .plot:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .panel { margin-top: 14px; background: #FFF; border: 3px solid var(--ink); border-radius: 8px; padding: 16px 18px; }
+  .panel h2 { font: 700 clamp(24px, 4.5vw, 34px) "Pixelify Sans", Inter, sans-serif; color: var(--ink); margin: 0 0 8px; line-height: 1.15; }
+  .panel p { margin: 0 0 10px; }
+  .panel ul { margin: 0 0 10px; padding-left: 20px; }
+  .small { font-size: 14px; color: var(--muted); }
+  .btn { font: 700 17px Inter, system-ui, sans-serif; border: 3px solid var(--ink); background: var(--red); color: #FFF; border-radius: 6px; padding: 8px 18px; cursor: pointer; box-shadow: 0 4px 0 var(--ink); text-decoration: none; display: inline-block; }
+  .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
+  .btn.quiet { background: #FFF; color: var(--ink); }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; align-items: center; }
+  .tablewrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  td.num, th.num { text-align: right; }
+  th { font: 600 14px Inter, sans-serif; color: var(--muted); }
+  .facts { border-left: 6px solid var(--red); background: var(--paper); padding: 10px 14px; border-radius: 6px; }
+  .take { margin-top: 14px; background: var(--ink); color: #FFF; border-radius: 8px; padding: 12px 16px; font-weight: 700; font-size: 19px; }
+  .take small { display: block; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: #FF9C9C; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header class="bar"><a href="../index.html">Working with Farm Data</a><span aria-hidden="true"> · </span><h1>Frost Night</h1></header>
+<main>
+  <div class="hud" id="hud">
+    <span id="hud-date">April 1</span><span>Seedlings <b id="hud-seed">12</b></span><span>Covers <b id="hud-covers">4</b></span>
+    <span>Garden worth <b id="hud-worth">$0</b></span><span class="grow" aria-hidden="true"></span>
+    <button type="button" id="check-btn" hidden>Check UD's dates</button><button type="button" id="pause-btn" hidden>Pause</button>
+  </div>
+  <div class="screen">
+    <canvas id="scene" width="320" height="180" role="img" aria-label="A garden in Dover with eight plots, and an AI helper robot beside it"></canvas>
+    <div class="pause" id="paused" hidden>Paused<br><span style="font-size:0.5em">Press P or the button to go on</span></div>
+  </div>
+  <div class="helper" id="helper" hidden><img id="robot-img" alt=""><p><span class="who">The AI helper</span><span id="robot-line"></span></p></div>
+  <div class="plots" id="plots" role="group" aria-label="Your eight plots" hidden></div>
+  <section class="panel" id="panel"></section>
+  <p id="say" class="visually-hidden" aria-live="polite"></p>
+</main>
+
+<script>
+"use strict";
+// ---- The made-up spring -------------------------------------------------------------------------------------------
+// Frost odds are made up for the game, in the spirit of the Old Farmer's Almanac's "3 in 10" date: frost is common
+// in early April, comes after April 9 in about one spring in three, and is rare by May. The facts behind "Check UD's
+// dates" are the guide's (part 2). Early tomatoes are worth more: a plant set out on April 1 is worth $45 of early
+// tomatoes, one set out on May 31 $18 (made up, so the trade-off is real).
+const DAYS = 61, DAY_LEN = 0.6, PLOTS = 8, SEEDLINGS = 12, COVERS = 4;
+const frostOdds = (d) => (d <= 8 ? 0.32 : d <= 18 ? 0.03 : d <= 29 ? 0.008 : 0.0015);
+const worth = (d) => Math.round(45 - 0.45 * d);
+const dateName = (d) => (d < 30 ? `April ${d + 1}` : `May ${d - 29}`);
+const shortDate = (d) => (d < 30 ? `Apr ${d + 1}` : `May ${d - 29}`);
+
+// ---- Pixel art -----------------------------------------------------------------------------------------------------
+const W = 320, H = 180;
+const PLOT_X = [96, 150, 204, 258], ROW_Y = [134, 166];
+const plotPos = (i) => ({ x: PLOT_X[i % 4], y: ROW_Y[Math.floor(i / 4)] });
+const ROBOT = ["......c.......", "......c.......", "...bbbbbbbb...", "...bwwwwwwb...", "...bwKwwKwb...", "...bwwwwwwb...",
+  "...bwKKKKwb...", "...bbbbbbbb...", ".....bggb.....", "..bbbbbbbbbb..", "..bGGGGGGGGb..", ".bbGGbbbbGGbb.", "..bGGGGGGGGb..",
+  "..bbbbbbbbbb..", "...bb....bb...", "...bb....bb...", "..bbb....bbb.."];
+const RPAL = { b: "#455A64", w: "#B3E5FC", K: "#0D47A1", G: "#90A4AE", g: "#607D8B", c: "#CC0000" };
+function sprite(rows, pal) {
+  const c = document.createElement("canvas"); c.width = rows[0].length; c.height = rows.length;
+  const x = c.getContext("2d");
+  rows.forEach((row, yy) => [...row].forEach((ch, xx) => { if (ch !== "." && pal[ch]) { x.fillStyle = pal[ch]; x.fillRect(xx, yy, 1, 1); } }));
+  return c;
+}
+const robot = sprite(ROBOT, RPAL);
+const robotBig = (() => { const c = document.createElement("canvas"); c.width = 56; c.height = 68; const x = c.getContext("2d"); x.imageSmoothingEnabled = false; x.drawImage(robot, 0, 0, 56, 68); return c.toDataURL(); })();
+document.getElementById("robot-img").src = robotBig;
+
+const FONT = { 0: "111101101101111", 1: "010110010010111", 2: "111001111100111", 3: "111001111001111", 4: "101101111001001",
+  5: "111100111001111", 6: "111100111101111", 7: "111001010010010", 8: "111101111101111", 9: "111101111001111" };
+function pixelText(g, str, x, y, color) {
+  g.fillStyle = color;
+  [...str].forEach((ch, i) => { const f = FONT[ch]; if (!f) return; for (let p = 0; p < 15; p++) if (f[p] === "1") g.fillRect(x + i * 4 + (p % 3), y + Math.floor(p / 3), 1, 1); });
+}
+
+const backdrop = (() => {
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  ["#C9EEFF", "#BDE8FD", "#B0E1F9", "#A3DAF4", "#97D3EF", "#8DCEED"].forEach((col, i) => { x.fillStyle = col; x.fillRect(0, i * 16, W, 16); });
+  x.fillStyle = "#FFE082"; x.fillRect(272, 14, 16, 12); x.fillRect(276, 10, 8, 20); x.fillStyle = "#FFD24A"; x.fillRect(275, 13, 10, 14);
+  for (let i = 0; i < 12; i++) { x.fillStyle = i % 2 ? "#5B8C3A" : "#4A7A2E"; x.fillRect(i * 28 - 8, 72 + (i % 3) * 3, 32, 30); x.fillRect(i * 28 + 2, 66 + (i % 3) * 3, 14, 8); }
+  x.fillStyle = "#7CB342"; x.fillRect(0, 98, W, H - 98);
+  x.fillStyle = "#689F38"; for (let i = 0; i < 70; i++) x.fillRect((i * 53) % W, 100 + ((i * 37) % 78), 2, 1);
+  // A fence along the back of the garden.
+  x.fillStyle = "#D7CCC8"; x.fillRect(0, 92, W, 2); x.fillRect(0, 98, W, 2); for (let k = 4; k < W; k += 14) x.fillRect(k, 88, 3, 14);
+  // The beds: two rows of four plots on dark soil.
+  x.fillStyle = "#5D4037"; x.fillRect(66, 112, 222, 64);
+  x.fillStyle = "#4E342E"; x.fillRect(66, 112, 222, 2); x.fillRect(66, 144, 222, 2);
+  for (let i = 0; i < PLOTS; i++) {
+    const { x: px, y: py } = plotPos(i);
+    x.fillStyle = "#6D4C41"; x.fillRect(px - 20, py - 4, 40, 6); x.fillStyle = "#8D6E63"; x.fillRect(px - 18, py - 5, 36, 2);
+    x.fillStyle = "#FFFFFF"; x.fillRect(px - 26, py - 9, 7, 8); x.fillStyle = "#1A1A1A"; x.fillRect(px - 26, py - 1, 7, 1);
+    pixelText(x, String(i + 1), px - 24, py - 8, "#1A1A1A");
+  }
+  return c;
+})();
+
+// A tomato plant drawn from its age: a stem, leaves, then yellow flowers, then red tomatoes.
+function drawPlant(g, px, base, age, dead) {
+  const h = Math.min(24, 4 + Math.floor(age * 0.5));
+  const stem = dead ? "#6D4C41" : "#558B2F", leafA = dead ? "#5D4037" : "#43A047", leafB = dead ? "#4E342E" : "#2E7D32";
+  const droop = dead ? 2 : 0;
+  g.fillStyle = stem; g.fillRect(px, base - h + droop, 1, h - droop);
+  for (let k = 2; k < h; k += 3) {
+    const side = (k / 3) % 2 < 1 ? -1 : 1, ly = base - k + droop;
+    g.fillStyle = k % 2 ? leafA : leafB;
+    g.fillRect(side < 0 ? px - 3 : px + 1, ly + (dead ? 1 : 0), 3, 1);
+    g.fillRect(side < 0 ? px - 2 : px + 1, ly - 1 + (dead ? 1 : 0), 2, 1);
+  }
+  g.fillStyle = leafA; g.fillRect(px - 1, base - h + droop - 1, 3, 2);
+  if (dead) { g.fillStyle = "#E1F5FE"; [[-4, -3], [3, -5], [-2, -8], [4, -1], [0, -11]].forEach(([dx, dy]) => g.fillRect(px + dx, base + dy, 1, 1)); g.fillStyle = "#B3E5FC"; g.fillRect(px - 6, base, 13, 1); return; }
+  if (age > 22) { g.fillStyle = "#FDD835"; g.fillRect(px + 2, base - h + 3, 1, 1); g.fillRect(px - 3, base - h + 6, 1, 1); }
+  if (age > 34) { g.fillStyle = "#E53935"; g.fillRect(px - 4, base - 8, 2, 2); g.fillRect(px + 2, base - 11, 2, 2); if (age > 44) g.fillRect(px - 3, base - 14, 2, 2); }
+}
+
+// ---- The game ------------------------------------------------------------------------------------------------------
+let rng = Math.random;
+function seed(n) { let a = n >>> 0; rng = () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const S = { mode: "intro", day: 0, dayT: 0, plots: [], seedlings: SEEDLINGS, frostPlan: [], log: [], checked: false, paused: false, phase: "", phaseT: 0,
+  waveX: 0, night: 0, line: "", manual: false, toldAfter: false };
+const $ = (id) => document.getElementById(id);
+const say = (t) => { $("say").textContent = t; };
+const money = (n) => "$" + Math.round(n).toLocaleString("en-US");
+const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const cv = $("scene"), g = cv.getContext("2d");
+g.imageSmoothingEnabled = false;
+
+function robotSays(text) { S.line = text; S.lineDay = S.day; $("robot-line").textContent = text; }
+const IDLE = (d) => (d < 9 ? "The Almanac says April 9. Almost there!" : d < 20 ? "See? The frost is over. Plant everything!"
+  : d < 39 ? "Still waiting? Early tomatoes sell for more." : "It's May. Every day you wait, early tomatoes are worth a little less.");
+
+function newSpring() {
+  S.day = 0; S.dayT = 0; S.seedlings = SEEDLINGS; S.log = []; S.checked = false; S.toldAfter = false; S.phase = ""; S.night = 0;
+  S.plots = Array.from({ length: PLOTS }, () => ({ state: "empty", planted: -1, covered: false }));
+  S.frostPlan = Array.from({ length: DAYS }, (_, d) => rng() < frostOdds(d));
+}
+
+function start() {
+  newSpring();
+  S.mode = "day"; S.paused = false;
+  $("panel").hidden = true; $("plots").hidden = false; $("helper").hidden = false; $("pause-btn").hidden = false; $("check-btn").hidden = false;
+  robotSays("The last frost in Dover is April 9. That's from the Old Farmer's Almanac. Plant everything now!");
+  renderPlots(); hud();
+  say("April 1. Plant by pressing a plot, or keys 1 to 8.");
+  $("plots").querySelector("button").focus();
+}
+
+const alive = () => S.plots.filter((p) => p.state === "alive");
+const coversOn = () => S.plots.filter((p) => p.covered).length;
+
+function act(i) {
+  if (S.paused || S.mode === "end" || S.mode === "intro") return;
+  const p = S.plots[i];
+  if (S.mode === "day") {
+    if ((p.state === "empty" || p.state === "dead") && S.seedlings > 0) {
+      p.state = "alive"; p.planted = S.day; p.covered = false; S.seedlings -= 1;
+      say(`Plot ${i + 1} planted on ${dateName(S.day)}.`);
+    }
+  } else if (S.mode === "frost" && p.state === "alive" && !p.passed) {
+    if (p.covered) p.covered = false;
+    else if (coversOn() < COVERS) p.covered = true;
+    say(p.covered ? `Plot ${i + 1} covered. ${COVERS - coversOn()} covers left.` : `Plot ${i + 1} uncovered.`);
+  }
+  renderPlots(); hud();
+}
+
+function update(dt) {
+  if (S.mode === "day") {
+    S.dayT += dt;
+    if (S.dayT >= DAY_LEN) {
+      S.dayT = 0;
+      if (S.frostPlan[S.day]) beginFrost();
+      else nextDay();
+    }
+  } else if (S.mode === "frost") {
+    S.phaseT += dt;
+    const empty = alive().length === 0;
+    if (S.phase === "dusk") { S.night = Math.min(1, S.phaseT / 0.6); if (S.phaseT >= (empty ? 0.5 : 1.2)) { S.phase = "wave"; S.phaseT = 0; S.waveX = 40; } }
+    else if (S.phase === "wave") {
+      const span = empty ? 1.6 : 3.2;
+      S.waveX = 40 + (W - 20) * Math.min(1, S.phaseT / span);
+      S.plots.forEach((p, i) => {
+        if (p.state !== "alive" || p.passed) return;
+        if (S.waveX >= plotPos(i).x) {
+          p.passed = true;
+          if (p.covered) { S.frost.saved += 1; } else { p.state = "dead"; S.frost.lost += 1; }
+          renderPlots();
+        }
+      });
+      if (S.phaseT >= span) { S.phase = "dawn"; S.phaseT = 0; }
+    } else if (S.phase === "dawn") {
+      S.night = Math.max(0, 1 - S.phaseT / 0.6);
+      if (S.phaseT >= 0.7) endFrost();
+    }
+  }
+}
+
+function beginFrost() {
+  S.mode = "frost"; S.phase = "dusk"; S.phaseT = 0; S.frost = { day: S.day, lost: 0, saved: 0, planted: alive().length };
+  S.plots.forEach((p) => { p.covered = false; p.passed = false; });
+  const after = S.day >= 9;
+  if (!alive().length) robotSays(after ? "Frost? After April 9? Good thing nothing's planted." : "A frosty night. Nothing planted, nothing lost.");
+  else if (after) { robotSays(S.toldAfter ? "Another frost after April 9. My date was a 3 in 10 date, it turns out." : "Frost? After April 9? That wasn't in my answer. Cover what you can!"); S.toldAfter = true; }
+  else robotSays("Brr. It's still before April 9. Cover what you can!");
+  say(alive().length ? `Frost tonight, ${dateName(S.day)}! Cover up to ${COVERS} plants: keys 1 to 8.` : `Frost tonight, ${dateName(S.day)}.`);
+  renderPlots(); hud();
+}
+
+function endFrost() {
+  S.log.push(S.frost);
+  S.plots.forEach((p) => { p.covered = false; p.passed = false; });
+  S.mode = "day"; S.phase = ""; S.night = 0;
+  if (S.frost.lost) say(`Morning. The frost took ${S.frost.lost} plant${S.frost.lost > 1 ? "s" : ""}.`);
+  else if (S.frost.planted) say("Morning. Every plant made it.");
+  if (S.frost.lost) robotSays(S.frost.day >= 9 ? "That frost wasn't supposed to happen. Want to replant?" : "Ouch. Well, April 9 is almost here.");
+  else if (S.frost.planted) robotSays("Every plant made it. Nice work with those covers.");
+  nextDay();
+}
+
+function nextDay() {
+  S.day += 1;
+  if (S.day === 9 && !alive().length) robotSays("April 10! The frost is over. Trust me. Plant everything!");
+  else if (S.day - (S.lineDay || 0) >= 5) robotSays(IDLE(S.day));
+  if (S.day >= DAYS) { finish(); return; }
+  renderPlots(); hud();
+}
+
+function hud() {
+  $("hud-date").textContent = S.mode === "intro" ? "April 1" : dateName(Math.min(S.day, DAYS - 1));
+  $("hud-seed").textContent = String(S.seedlings);
+  $("hud-covers").textContent = S.mode === "frost" ? `${COVERS - coversOn()} of ${COVERS}` : String(COVERS);
+  $("hud-worth").textContent = money(alive().reduce((a, p) => a + worth(p.planted), 0));
+}
+
+function renderPlots() {
+  const box = $("plots");
+  if (!box.children.length) {
+    for (let i = 0; i < PLOTS; i++) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "plot";
+      b.innerHTML = `<span class="n">Plot ${i + 1}</span><span class="s"></span>`;
+      b.addEventListener("click", () => act(i));
+      box.append(b);
+    }
+  }
+  S.plots.forEach((p, i) => {
+    const b = box.children[i];
+    const text = p.state === "empty" ? "Empty" : p.state === "dead" ? "Lost to frost" : p.covered ? "Covered" : `Planted ${shortDate(p.planted)}`;
+    b.querySelector(".s").textContent = text;
+    b.className = "plot " + (p.covered ? "covered" : p.state);
+    const can = S.mode === "day" ? (p.state !== "alive" && S.seedlings > 0) : S.mode === "frost" ? (p.state === "alive" && !p.passed) : false;
+    b.disabled = !can;
+    b.setAttribute("aria-label", `Plot ${i + 1}: ${text}. ${S.mode === "frost" ? (p.covered ? "Press to take the cover off" : "Press to cover") : "Press to plant"}`);
+  });
+}
+
+// ---- Drawing -------------------------------------------------------------------------------------------------------
+function draw(now) {
+  g.drawImage(backdrop, 0, 0);
+  const bob = reduce ? 0 : Math.round(Math.sin(now / 300));
+  g.drawImage(robot, 18, 120 + bob, 28, 34);
+  S.plots.forEach((p, i) => {
+    const { x, y } = plotPos(i);
+    if (p.state === "alive" || p.state === "dead") drawPlant(g, x, y - 5, S.day - p.planted + (S.mode === "end" ? 30 : 0), p.state === "dead");
+    if (p.covered) {
+      g.fillStyle = "#ECEFF1"; g.fillRect(x - 9, y - 22, 19, 18); g.fillRect(x - 7, y - 24, 15, 2);
+      g.fillStyle = "#CFD8DC"; g.fillRect(x - 9, y - 6, 19, 2); g.fillRect(x - 3, y - 20, 1, 14); g.fillRect(x + 4, y - 20, 1, 14);
+    }
+  });
+  if (S.night > 0) {
+    g.fillStyle = `rgba(12, 22, 64, ${0.55 * S.night})`; g.fillRect(0, 0, W, H);
+    g.fillStyle = `rgba(255, 255, 255, ${S.night})`;
+    for (let k = 0; k < 26; k++) g.fillRect((k * 89) % W, (k * 47) % 60 + 2, 1, 1);
+  }
+  if (S.mode === "frost" && S.phase === "wave") {
+    const x0 = Math.round(S.waveX);
+    g.fillStyle = "rgba(225, 242, 255, 0.55)"; g.fillRect(x0 - 22, 60, 22, H - 60);
+    g.fillStyle = "rgba(190, 225, 255, 0.35)"; g.fillRect(0, 100, Math.max(0, x0 - 22), H - 100);
+    g.fillStyle = "#FFFFFF";
+    for (let k = 0; k < 18; k++) { const sx = x0 - 20 + ((k * 7 + Math.floor(now / 60)) % 20), sy = 64 + ((k * 31) % (H - 66)); g.fillRect(sx, sy, 1, 1); }
+  }
+}
+
+// ---- Panels --------------------------------------------------------------------------------------------------------
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else n.setAttribute(k, v); }
+  n.append(...kids); return n;
+}
+function button(text, onClick, quiet) { const b = el("button", { type: "button", class: quiet ? "btn quiet" : "btn", text }); b.addEventListener("click", onClick); return b; }
+function showPanel(...kids) { const p = $("panel"); p.hidden = false; p.replaceChildren(...kids); const f = p.querySelector("button, a"); if (f) f.focus(); }
+
+function introPanel() {
+  showPanel(
+    el("h2", { text: "How early do you dare?" }),
+    el("p", { text: "Early tomatoes sell for more. The first ones at the Dover market fetch top dollar, so this spring the farmer wants to plant early." }),
+    el("p", { text: `You have ${PLOTS} plots, ${SEEDLINGS} seedlings and ${COVERS} row covers. Spring runs from April 1 to May 31. Plant whenever you like. A plant set out on April 1 is worth ${money(worth(0))} of early tomatoes, one set out on May 31 ${money(worth(60))}.` }),
+    el("p", { text: `On a frost night the garden goes dark and frost rolls across it. Cover what you can before it gets there. Anything uncovered is lost.` }),
+    el("p", { text: "An AI helper will tell you when to plant. You can check UD's dates any time." }),
+    el("p", { text: "Press a plot, or keys 1 to 8, to plant. On frost nights, the same keys put covers on. P pauses." }),
+    el("div", { class: "actions" }, button("Start the spring", start)),
+    el("p", { class: "small", text: "Frost odds and tomato prices in this game are made up. UD's dates under \"Check UD's dates\" are real." })
+  );
+}
+
+function checkPanel() {
+  if (S.mode === "intro" || S.mode === "end") return;
+  const was = S.paused;
+  if (!was) togglePause(true);
+  S.checked = true;
+  robotSays("Oh. UD has its own dates.");
+  const back = button("Back to the garden", () => { $("panel").hidden = true; if (!was) togglePause(false); $("plots").querySelector("button:not(:disabled)")?.focus(); });
+  showPanel(
+    el("h2", { text: "UD's frost dates" }),
+    el("div", { class: "facts" },
+      el("p", { text: "In Dover, a freeze after April 11 has a 1 in 10 chance (UD, from 1991 to 2020 weather records)." }),
+      el("p", { text: "The Old Farmer's Almanac's April 9 is a 3 in 10 date: frost after it in three springs out of ten." }),
+      el("p", { text: "UD's garden fact sheet puts tender plants such as tomatoes and peppers out from May 10." })),
+    el("p", { class: "small", text: "From part 2 of the guide: Plan a garden with AI." }),
+    el("div", { class: "actions" }, back)
+  );
+}
+
+function finish() {
+  S.mode = "end";
+  $("plots").hidden = true; $("pause-btn").hidden = true; $("check-btn").hidden = true; $("paused").hidden = true;
+  const live = alive(), total = live.reduce((a, p) => a + worth(p.planted), 0);
+  const lost = S.log.reduce((a, f) => a + f.lost, 0);
+  const after = S.log.filter((f) => f.day >= 9);
+  robotSays(lost ? "Next spring, ask me where my date comes from." : "See? Easy. (Ask me where my date comes from anyway.)");
+  const rows = S.plots.map((p, i) => el("tr", {}, el("th", { scope: "row", text: `Plot ${i + 1}` }),
+    el("td", { text: p.planted >= 0 ? shortDate(p.planted) : "Not planted" }),
+    el("td", { text: p.state === "alive" ? "Made it to June" : p.state === "dead" ? "Lost to frost" : "Empty" }),
+    el("td", { class: "num", text: p.state === "alive" ? money(worth(p.planted)) : "$0" })));
+  const frostText = S.log.length ? S.log.map((f) => shortDate(f.day)).join(", ") : "none";
+  showPanel(
+    el("h2", { text: `Your early tomatoes: ${money(total)}` }),
+    el("p", { text: `${live.length} of your plants made it to June. Frost nights this spring: ${frostText}. ${after.length ? `${after.length} came after April 9.` : "None came after April 9 this time."} Plants lost to frost: ${lost}.` }),
+    el("div", { class: "tablewrap" }, el("table", {},
+      el("thead", {}, el("tr", {}, el("th", { scope: "col", text: "Plot" }), el("th", { scope: "col", text: "Planted" }), el("th", { scope: "col", text: "What happened" }), el("th", { scope: "col", class: "num", text: "Worth" }))),
+      el("tbody", {}, ...rows))),
+    el("p", { text: S.checked ? "You checked UD's dates." : "You went with the AI helper's date, and never checked UD's." }),
+    el("p", { text: "The AI helper's April 9 is the Almanac's 3 in 10 date: frost after it in about three springs out of ten. In some springs it's right. That's what makes it easy to trust." }),
+    el("div", { class: "take" }, el("small", { text: "The check" }), "A frost date is odds, not a promise. Check the date, the town and the years behind it, whoever gives it to you."),
+    el("div", { class: "actions" }, button("Play another spring", () => { seed(Math.floor(Math.random() * 1e9)); start(); }), el("a", { class: "btn quiet", href: "../index.html", text: "Open the guide" }))
+  );
+  hud();
+  say(`Spring is over. Your early tomatoes are worth ${money(total)}.`);
+}
+
+function togglePause(force) {
+  if (S.mode !== "day" && S.mode !== "frost") return;
+  S.paused = typeof force === "boolean" ? force : !S.paused;
+  $("paused").hidden = !S.paused || !$("panel").hidden;
+  $("pause-btn").textContent = S.paused ? "Go on" : "Pause";
+  renderPlots();
+}
+$("pause-btn").addEventListener("click", () => togglePause());
+$("check-btn").addEventListener("click", checkPanel);
+cv.addEventListener("click", (e) => {
+  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+  for (let i = 0; i < PLOTS; i++) { const p = plotPos(i); if (Math.abs(x - p.x) <= 22 && y >= p.y - 30 && y <= p.y + 6) { act(i); break; } }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if ((S.mode === "day" || S.mode === "frost") && /^[1-8]$/.test(e.key)) { e.preventDefault(); act(Number(e.key) - 1); }
+  else if ((e.key === "p" || e.key === "P") && (S.mode === "day" || S.mode === "frost") && $("panel").hidden) { e.preventDefault(); togglePause(); }
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden && (S.mode === "day" || S.mode === "frost") && !S.paused) togglePause(true); });
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if ((S.mode === "day" || S.mode === "frost") && !S.paused && !S.manual) update(dt);
+  draw(now);
+  requestAnimationFrame(frame);
+}
+// For testing in a headless browser: FrostNight.seed(n), FrostNight.start(), FrostNight.step(seconds), FrostNight.act(i).
+window.FrostNight = { S, seed, start, act, step(sec, dt = 1 / 30) { for (let t = 0; t < sec && (S.mode === "day" || S.mode === "frost"); t += dt) update(dt); } };
+
+newSpring(); introPanel(); hud();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

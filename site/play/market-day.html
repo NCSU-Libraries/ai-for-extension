@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market Day</title>
+<meta name="description" content="Sell tomatoes at one weekly market for two summers. Decide how many pounds to bring each Saturday, keep a market tally, and see what it tells you in summer 2.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  /* Market Day: two summers of eight Saturdays at one market. The player picks the pounds to bring; the market's
+     hidden demand is a base for the week, times the weather, times a little noise. The tally is the point: in summer 2,
+     last summer's tally sits above this one. Light theme only, the guide's NC State red. Add ?seed=N to the URL for
+     a repeatable game. */
+  :root {
+    --red: #CC0000; --red-deep: #A30000; --ink: #1A1A1A; --text: #3D3D3D; --muted: #6D6E71;
+    --rule: #E6E1DA; --paper: #FAF8F5; --soft: #FCEDED; --white: #FFFFFF;
+    --track: #EFEAE3; --track-edge: #948C83;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: var(--paper); }
+  body {
+    margin: 0; background: var(--paper); color: var(--text);
+    font: 400 18px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-feature-settings: "ss01", "cv11";
+  }
+  [hidden] { display: none !important; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  a { color: var(--red); text-underline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  h1, h2, h3 { color: var(--ink); font-weight: 800; letter-spacing: -0.015em; line-height: 1.15; margin: 0; }
+  p { margin: 0; }
+
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+
+  /* The guide's red bar, with the way back to it */
+  .bar { background: var(--red); color: #FFF; }
+  .bar .wrap { padding-top: 10px; padding-bottom: 10px; font-size: 16px; font-weight: 700; }
+  .bar a { color: #FFF; }
+  .bar a:focus-visible { outline-color: #FFF; }
+
+  /* Title and where you are in the game */
+  .masthead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 22px 0 18px; }
+  .masthead h1 { font-size: 24px; letter-spacing: -0.02em; }
+  body[data-phase="intro"] .masthead { padding: 36px 0 20px; }
+  body[data-phase="intro"] .masthead h1 { font-size: 40px; line-height: 1.05; }
+  .status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 16px; }
+  .status strong { color: var(--ink); }
+  .dots { display: inline-flex; gap: 4px; }
+  .dots i { width: 12px; height: 12px; border: 2px solid var(--track-edge); border-radius: 3px; }
+  .dots i.done { background: var(--ink); border-color: var(--ink); }
+  .dots i.now { background: var(--red); border-color: var(--red); }
+
+  /* Intro */
+  .intro { display: grid; gap: 28px; padding-bottom: 12px; }
+  @media (min-width: 640px) { .intro { grid-template-columns: 190px 1fr; align-items: start; } }
+  .sign {
+    justify-self: start; display: grid; justify-items: center; gap: 2px; padding: 16px 22px 14px;
+    background: var(--white); border: 3px solid var(--ink); border-radius: 10px; transform: rotate(-2deg);
+  }
+  .sign .crop { font-size: 18px; font-weight: 700; color: var(--ink); }
+  .sign .price { font-size: 48px; font-weight: 800; color: var(--red); line-height: 1; letter-spacing: -0.02em; }
+  .sign .per { font-size: 16px; color: var(--text); }
+  .intro-text p + p { margin-top: 14px; }
+  .lede { font-size: 22px; line-height: 1.45; color: var(--ink); font-weight: 600; }
+  .small { font-size: 16px; color: var(--muted); }
+  .intro .btn { margin-top: 22px; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 24px;
+    border: 0; border-radius: 10px; background: var(--red); color: #FFF; cursor: pointer; text-align: center;
+    font: 700 20px/1.25 Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    transition: background-color 120ms ease;
+  }
+  .btn:hover { background: var(--red-deep); }
+  @media (max-width: 520px) { .btn { width: 100%; } }
+
+  /* The Saturday you're deciding, and the summer summaries: one boxed panel at a time */
+  .panel { background: var(--white); border: 2px solid var(--ink); border-radius: 14px; padding: 24px; }
+  @media (max-width: 520px) { .panel { padding: 18px 16px; } }
+  .decide h2 { font-size: clamp(30px, 7vw, 38px); }
+  .forecast { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; font-size: 20px; }
+  .forecast .ico { width: 34px; height: 34px; flex: none; color: var(--ink); }
+  .forecast strong { color: var(--ink); }
+  .lookup { margin: 16px 0 0; padding: 10px 14px; background: var(--paper); border-left: 4px solid var(--ink); border-radius: 0 8px 8px 0; font-size: 17px; }
+  .lookup strong { color: var(--ink); }
+  .pick { margin-top: 22px; }
+  .pick label { display: block; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+  .pick-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+  .stepper { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+  .step {
+    min-width: 58px; height: 48px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 10px;
+    background: var(--white); color: var(--ink); cursor: pointer;
+    font: 700 18px/1 Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  .step:hover { background: var(--soft); }
+  .value { min-width: 104px; text-align: center; color: var(--ink); }
+  .value .n { display: block; font-size: 48px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+  .value .u { display: block; font-size: 15px; font-weight: 600; color: var(--muted); margin-top: 3px; }
+  .decide .btn { margin-top: 24px; }
+
+  /* The range input: a red fill up to the thumb, a darker track edge so the slider reads against white */
+  input[type="range"] {
+    flex: 1 1 260px; min-width: 0; height: 44px; margin: 0; background: transparent; cursor: pointer;
+    -webkit-appearance: none; appearance: none; --fill: 50%;
+  }
+  input[type="range"]:focus-visible { outline-offset: 2px; border-radius: 8px; }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 10px; border-radius: 5px;
+    background: linear-gradient(to right, var(--red) 0 var(--fill), var(--track-edge) var(--fill) 100%);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 30px; height: 30px; margin-top: -10px; border-radius: 50%;
+    background: var(--white); border: 3px solid var(--ink);
+  }
+  input[type="range"]::-moz-range-track { height: 10px; border-radius: 5px; background: var(--track-edge); }
+  input[type="range"]::-moz-range-progress { height: 10px; border-radius: 5px; background: var(--red); }
+  input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--white); border: 3px solid var(--ink); }
+
+  /* A market's result, printed on the paper under the panel */
+  .result { margin-top: 18px; padding: 16px 0 18px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .res-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+  .result h2 { font-size: 28px; }
+  .last h3 { font-size: 24px; }
+  .chip { display: inline-flex; padding: 3px 12px 3px 8px; border: 1.5px solid var(--rule); border-radius: 999px; background: var(--white); font-size: 16px; font-weight: 600; color: var(--ink); }
+  .wx { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .wx .ico { width: 20px; height: 20px; flex: none; }
+  .res-body { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 24px; margin-top: 10px; }
+  .words { flex: 1 1 300px; min-width: 0; }
+  .words p + p { margin-top: 4px; }
+  .words p:first-child { color: var(--ink); font-weight: 600; }
+  .money { flex: 0 0 auto; text-align: right; }
+  .money .v { display: block; font-size: 36px; font-weight: 800; color: var(--ink); line-height: 1; letter-spacing: -0.02em; }
+  .money .n { display: block; font-size: 15px; color: var(--muted); margin-top: 6px; }
+  @media (max-width: 520px) { .money { text-align: left; } }
+
+  /* The day on a 0 to 200 pound scale, the same as the slider: what sold, what came home, what people asked for */
+  .fig { margin-top: 14px; }
+  .track { display: flex; gap: 2px; height: 16px; background: var(--track); border-radius: 4px; overflow: hidden; }
+  .seg { flex: 0 1 auto; height: 100%; }
+  .seg.sold { background: var(--red); }
+  .seg.home { background: repeating-linear-gradient(135deg, var(--red) 0 2px, var(--soft) 2px 6px); }
+  .seg.away { background: var(--white); border: 2px dashed var(--muted); border-radius: 0 4px 4px 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 8px; font-size: 15px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; flex: none; }
+  .sw.sold { background: var(--red); }
+  .sw.home { background: repeating-linear-gradient(135deg, var(--red) 0 2px, var(--soft) 2px 5px); }
+  .sw.away { background: var(--white); border: 2px dashed var(--muted); }
+
+  /* End of a summer */
+  .end h2 { font-size: clamp(30px, 7vw, 38px); }
+  .last { margin-top: 16px; padding: 14px 0 16px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .last .money .v { font-size: 30px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 16px; margin: 22px 0 0; }
+  @media (max-width: 640px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .tile { border-top: 3px solid var(--ink); padding-top: 8px; min-width: 0; }
+  .tile dt { font-size: 16px; font-weight: 600; color: var(--text); }
+  .tile dd { margin: 2px 0 0; color: var(--ink); }
+  .tile .big { font-size: 32px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+  .tile .u, .compare .u { font-size: 16px; font-weight: 600; color: var(--muted); }
+  .tile .note { display: block; margin-top: 4px; font-size: 15px; line-height: 1.35; color: var(--text); font-weight: 600; }
+  .paid { margin-top: 20px; font-size: 19px; color: var(--ink); }
+  .end .btn { margin-top: 22px; }
+
+  .compare { width: 100%; border-collapse: collapse; margin-top: 22px; }
+  .compare caption { text-align: left; font-size: 24px; font-weight: 800; color: var(--ink); letter-spacing: -0.015em; padding-bottom: 8px; }
+  .compare th, .compare td { padding: 10px 10px; border-bottom: 1px solid var(--rule); text-align: right; vertical-align: baseline; }
+  .compare th:first-child, .compare td:first-child { padding-left: 0; }
+  .compare th:last-child, .compare td:last-child { padding-right: 0; }
+  .compare thead th { font-size: 16px; color: var(--ink); border-bottom: 2px solid var(--ink); }
+  .compare tbody th { text-align: left; font-weight: 600; color: var(--ink); font-size: 17px; }
+  .compare tbody td { font-size: clamp(24px, 5.5vw, 32px); font-weight: 800; color: var(--ink); letter-spacing: -0.02em; white-space: nowrap; }
+  .verdict { margin-top: 18px; font-size: 19px; color: var(--ink); }
+  .closing { margin-top: 18px; padding: 14px 18px; background: var(--soft); border-left: 5px solid var(--red); border-radius: 0 10px 10px 0; }
+  .closing p { font-size: 20px; font-weight: 700; line-height: 1.4; color: var(--ink); }
+  .closing p + p { margin-top: 8px; }
+
+  /* The tallies: ruled sheets, numbers in a ledger face, totals under a double rule */
+  .tally { margin-top: 32px; }
+  .tally h2 { font-size: 28px; }
+  .tally .note { margin-top: 4px; font-size: 16px; color: var(--muted); }
+  .sheet { margin-top: 12px; overflow-x: auto; background: var(--white); border: 1px solid var(--rule); border-radius: 12px; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 17px; }
+  .t th, .t td { padding: 9px 12px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--rule); }
+  .t thead th { font-size: 15px; font-weight: 700; color: var(--ink); vertical-align: bottom; border-bottom: 2px solid var(--ink); line-height: 1.25; }
+  .t thead .u { display: block; font-weight: 400; color: var(--muted); font-size: 13px; }
+  .t tbody th { font-weight: 600; color: var(--ink); }
+  .t .num { text-align: right; }
+  .t td.num { font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 16px; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .t tfoot th, .t tfoot td { border-top: 3px double var(--ink); border-bottom: 0; color: var(--ink); font-weight: 700; }
+  .t tfoot td.num { font-weight: 600; }
+  .t .tag { font-family: Inter, system-ui, sans-serif; font-size: 13px; font-weight: 600; color: var(--text); margin-right: 8px; }
+  .t tr.next > *, .t tr.same > * { background: var(--soft); }
+  .t tr.next > th, .t tr.same > th { box-shadow: inset 4px 0 0 var(--red); font-weight: 800; }
+
+  .foot { margin-top: 40px; padding-top: 18px; padding-bottom: 40px; border-top: 1px solid var(--rule); font-size: 15px; color: var(--muted); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .res { animation: settle 240ms ease-out; }
+    .t tr.just > * { animation: inked 1100ms ease-out; }
+    @keyframes settle { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @keyframes inked { from { background-color: var(--soft); } to { background-color: transparent; } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body data-phase="intro">
+<header class="bar"><div class="wrap"><a href="../index.html">Working with Farm Data</a></div></header>
+
+<main class="wrap" id="main">
+  <div class="masthead">
+    <h1>Market Day</h1>
+    <p class="status" id="status" hidden></p>
+  </div>
+
+  <section class="intro" id="intro" aria-label="How to play">
+    <div class="sign" aria-hidden="true"><span class="crop">Tomatoes</span><span class="price">$3.41</span><span class="per">a pound</span></div>
+    <div class="intro-text">
+      <p class="lede">You're the farmer from the workshop. Tomatoes are coming in, and you sell at one weekly market.</p>
+      <p>Each Saturday, decide how many pounds to pick and bring. What sells earns $3.41 a pound. What doesn't sell comes home soft and goes to the church pantry. Play two summers.</p>
+      <p class="small">The market in this game is made up, like the farm.</p>
+      <button type="button" class="btn" id="start">Start summer 1</button>
+    </div>
+  </section>
+
+  <div id="game" hidden>
+    <section class="panel decide" id="decide" aria-labelledby="day-h">
+      <h2 id="day-h" tabindex="-1">Saturday, June 27</h2>
+      <p class="forecast" id="forecast"></p>
+      <p class="lookup" id="lookup" hidden></p>
+      <div class="pick">
+        <label for="pounds">Pounds to bring</label>
+        <div class="pick-row">
+          <input type="range" id="pounds" min="0" max="200" step="10" value="100" aria-valuetext="100 pounds">
+          <div class="stepper" role="group" aria-label="Change by 10 pounds">
+            <button type="button" class="step" id="minus">&minus;10</button>
+            <p class="value" aria-hidden="true"><span class="n" id="pounds-value">100</span><span class="u">pounds</span></p>
+            <button type="button" class="step" id="plus">+10</button>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="btn" id="go">Go to market</button>
+      <p class="sr-only" id="pounds-live" aria-live="polite"></p>
+    </section>
+
+    <section class="result" id="result" aria-labelledby="result-h" hidden></section>
+
+    <section class="panel end" id="end" aria-labelledby="end-h" hidden></section>
+
+    <section class="tally" id="past" hidden>
+      <h2 id="past-h">Last summer's tally</h2>
+      <p class="note" id="past-note">Look up the rainy Saturdays and the late-summer weeks.</p>
+      <div class="sheet" id="past-sheet" role="region" aria-labelledby="past-h" tabindex="0"></div>
+    </section>
+
+    <section class="tally" id="now">
+      <h2 id="now-h">Your market tally</h2>
+      <p class="note" id="now-note">What you brought, what sold and what came home, each Saturday. It's the first habit from the workshop.</p>
+      <div class="sheet" id="now-sheet" role="region" aria-labelledby="now-h" tabindex="0"></div>
+    </section>
+  </div>
+
+  <p class="sr-only" id="announce" aria-live="polite" aria-atomic="true"></p>
+  <noscript><p>Market Day needs JavaScript to play.</p></noscript>
+</main>
+
+<footer class="wrap foot">
+  <p>The farm and its market are made up for teaching. NC State University Libraries.</p>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  const DATES = ['June 27', 'July 4', 'July 11', 'July 18', 'July 25', 'August 1', 'August 8', 'August 15'];
+  const SHORT = ['Jun 27', 'Jul 4', 'Jul 11', 'Jul 18', 'Jul 25', 'Aug 1', 'Aug 8', 'Aug 15'];
+  const BASE = [80, 90, 100, 105, 110, 115, 115, 120];   // pounds the market buys on an ordinary Saturday
+  const WEATHER = {
+    sunny: { name: 'Sunny', factor: 1.1, was: 'it was sunny' },
+    hot: { name: 'Hot', factor: 0.9, was: 'it was hot' },
+    rain: { name: 'Rain', factor: 0.6, was: 'it rained' },
+  };
+  const WEEKS = 8;
+  const HOT_WEEK = 6;        // August 8 is hot, as in the workshop's voice note
+  const PRICE_CENTS = 341;   // $3.41 a pound, her season-3 tomato price
+  const MAX_LB = 200;
+
+  // Random numbers: ?seed=N gives a repeatable game (for testing and demos); otherwise every load differs.
+  const seedParam = new URLSearchParams(location.search).get('seed') || '';
+  let seed = /^\d+$/.test(seedParam) ? Number(seedParam) >>> 0 : Math.floor(Math.random() * 4294967296);
+  function rand() {  // mulberry32
+    seed = (seed + 0x6D2B79F5) >>> 0;
+    let t = seed;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+
+  // A summer: each Saturday's weather (sunny 50%, hot 30%, rain 20%) and the pounds the market would buy, to the
+  // nearest 5. Same base pattern every summer; new weather and noise.
+  function drawSummer() {
+    const weather = [];
+    const demand = [];
+    for (let w = 0; w < WEEKS; w++) {
+      let k = 'hot';
+      if (w !== HOT_WEEK) {
+        const r = rand();
+        k = r < 0.5 ? 'sunny' : r < 0.8 ? 'hot' : 'rain';
+      }
+      const noise = 0.9 + 0.2 * rand();
+      weather.push(k);
+      demand.push(Math.round((BASE[w] * WEATHER[k].factor * noise) / 5) * 5);
+    }
+    return { weather, demand, rows: [] };
+  }
+
+  const state = { phase: 'intro', summer: 0, week: 0, pounds: 100, summers: [] };
+  const cur = () => state.summers[state.summer];
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  const $ = (id) => document.getElementById(id);
+  const el = {
+    status: $('status'), intro: $('intro'), start: $('start'), game: $('game'),
+    decide: $('decide'), dayH: $('day-h'), forecast: $('forecast'), lookup: $('lookup'),
+    pounds: $('pounds'), value: $('pounds-value'), minus: $('minus'), plus: $('plus'), go: $('go'),
+    poundsLive: $('pounds-live'), result: $('result'), end: $('end'),
+    past: $('past'), pastH: $('past-h'), pastNote: $('past-note'), pastSheet: $('past-sheet'),
+    nowH: $('now-h'), nowNote: $('now-note'), nowSheet: $('now-sheet'), announce: $('announce'),
+  };
+
+  const fmt = (n) => n.toLocaleString('en-US');
+  const dollars = (pounds) => '$' + fmt(Math.round((pounds * PRICE_CENTS) / 100));   // whole cents, then dollars
+
+  function totals(s) {
+    const t = { brought: 0, sold: 0, home: 0, away: 0, demand: 0 };
+    s.rows.forEach((r, w) => {
+      t.brought += r.brought; t.sold += r.sold; t.home += r.home; t.away += r.away; t.demand += s.demand[w];
+    });
+    t.notSold = t.brought ? Math.round((100 * t.home) / t.brought) : 0;
+    return t;
+  }
+
+  // The day in plain words
+  function outcome(r) {
+    if (r.brought === 0) return ['You brought no tomatoes.', `People were asking for about ${r.away} pounds.`];
+    const lines = [`You brought ${r.brought} pounds and sold ${r.sold}.`];
+    if (r.away > 0) lines.push(`Sold out by 11. People were asking for about ${r.away} more pounds.`);
+    if (r.home > 0) lines.push(`${r.home} pounds came home soft. They went to the pantry.`);
+    if (r.away === 0 && r.home === 0) lines.push('You brought exactly what your market bought.');
+    return lines;
+  }
+
+  const ICON = {
+    sunny: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    hot: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 13.6V5.5a2.5 2.5 0 0 1 5 0v8.1a4.5 4.5 0 1 1-5 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 8.5v8" fill="none" stroke="#CC0000" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="17.35" r="2.2" fill="#CC0000"/></svg>',
+    rain: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 15h10.5a3.5 3.5 0 0 0 .3-7A5.5 5.5 0 0 0 7.2 8.1 3.5 3.5 0 0 0 7 15z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  };
+  const wx = (k) => `<span class="wx">${ICON[k]}<span>${WEATHER[k].name}</span></span>`;
+
+  // What sold, what came home, what people asked for, on the slider's 0 to 200 pound scale. The words say the same.
+  function barHTML(r) {
+    const parts = [];
+    if (r.sold) parts.push(['sold', r.sold, 'Sold']);
+    if (r.home) parts.push(['home', r.home, 'Came home']);
+    if (r.away) parts.push(['away', r.away, 'Asked for, not brought']);
+    const width = (n) => `${((100 * n) / MAX_LB).toFixed(2)}%`;
+    return `<div class="fig" aria-hidden="true"><div class="track">${parts.map(([k, n]) => `<span class="seg ${k}" style="width:${width(n)}"></span>`).join('')}</div>` +
+      `<p class="legend">${parts.map(([k, , name]) => `<span><i class="sw ${k}"></i>${name}</span>`).join('')}</p></div>`;
+  }
+
+  function resultHTML(si, w, level, id) {
+    const s = state.summers[si];
+    const r = s.rows[w];
+    const h = `h${level}`;
+    return `<div class="res"><div class="res-head"><${h}${id ? ` id="${id}"` : ''}>${DATES[w]} at market</${h}><span class="chip">${wx(s.weather[w])}</span></div>` +
+      `<div class="res-body"><div class="words">${outcome(r).map((t) => `<p>${t}</p>`).join('')}</div>` +
+      `<p class="money"><span class="v">${dollars(r.sold)}</span><span class="n">${r.sold} pounds at $3.41</span></p></div>${barHTML(r)}</div>`;
+  }
+
+  // Summer 2: the same Saturday, from last summer's tally (only what a tally holds: weather, brought, sold)
+  function lookupHTML(w) {
+    const s = state.summers[0];
+    const r = s.rows[w];
+    let did;
+    if (r.brought === 0) did = 'You brought none.';
+    else if (r.home > 0) did = `You brought ${r.brought} pounds and sold ${r.sold}.`;
+    else if (r.away > 0) did = `You brought ${r.brought} pounds and sold out.`;
+    else did = `You brought ${r.brought} pounds and sold all of them.`;
+    return `<strong>Last summer on ${DATES[w]}</strong>, ${WEATHER[s.weather[w]].was}. ${did}`;
+  }
+
+  function tallyHTML(si, opts) {
+    const s = state.summers[si];
+    const t = totals(s);
+    let body = '';
+    for (let w = 0; w < WEEKS; w++) {
+      const r = s.rows[w];
+      const cls = [w === opts.next && 'next', w === opts.same && 'same', w === opts.just && 'just'].filter(Boolean).join(' ');
+      const mark = w === opts.next ? '<span class="sr-only">, next</span>'
+        : w === opts.same ? '<span class="sr-only">, the Saturday you are planning</span>' : '';
+      const weather = r || w === opts.next ? wx(s.weather[w]) : '';
+      const soldOut = r && r.brought > 0 && r.away > 0 ? '<span class="tag">sold out</span>' : '';
+      body += `<tr${cls ? ` class="${cls}"` : ''}><th scope="row">${SHORT[w]}${mark}</th><td>${weather}</td>` +
+        `<td class="num">${r ? r.brought : ''}</td><td class="num">${r ? r.sold : ''}</td><td class="num">${r ? soldOut + r.home : ''}</td></tr>`;
+    }
+    return '<table class="t"><thead><tr><th scope="col">Saturday</th><th scope="col">Weather</th>' +
+      '<th scope="col" class="num">Brought<span class="u">lb</span></th><th scope="col" class="num">Sold<span class="u">lb</span></th>' +
+      '<th scope="col" class="num">Took home<span class="u">lb</span></th></tr></thead>' +
+      `<tbody>${body}</tbody><tfoot><tr><th scope="row">Total</th><td></td><td class="num">${fmt(t.brought)}</td>` +
+      `<td class="num">${fmt(t.sold)}</td><td class="num">${fmt(t.home)}</td></tr></tfoot></table>`;
+  }
+
+  function statusHTML() {
+    const played = cur().rows.length;
+    const where = state.phase === 'play' ? `Saturday ${state.week + 1} of ${WEEKS}` : `All ${WEEKS} Saturdays played`;
+    let dots = '';
+    for (let w = 0; w < WEEKS; w++) dots += `<i class="${w < played ? 'done' : w === state.week ? 'now' : ''}"></i>`;
+    return `<strong>Summer ${state.summer + 1}</strong><span>${where}</span><span class="dots" aria-hidden="true">${dots}</span>`;
+  }
+
+  const pounds = (n) => `<span class="big">${fmt(n)}</span><span class="u"> pounds</span>`;
+
+  function summerEndHTML() {
+    const t = totals(state.summers[0]);
+    return '<h2 id="end-h" tabindex="-1">Summer 1 is over</h2>' +
+      `<div class="last">${resultHTML(0, WEEKS - 1, 3)}</div>` +
+      '<dl class="tiles">' +
+      `<div class="tile"><dt>Money</dt><dd><span class="big">${dollars(t.sold)}</span></dd></div>` +
+      `<div class="tile"><dt>Brought</dt><dd>${pounds(t.brought)}</dd></div>` +
+      `<div class="tile"><dt>Came home</dt><dd>${pounds(t.home)}<span class="note">${t.notSold}% not sold at market</span></dd></div>` +
+      `<div class="tile"><dt>Turned away</dt><dd>${pounds(t.away)}</dd></div>` +
+      '</dl>' +
+      `<p class="paid">Your market would have paid ${dollars(t.demand)} if you'd brought exactly what it bought.</p>` +
+      '<button type="button" class="btn" data-action="summer2">Start summer 2, with last summer\'s tally</button>';
+  }
+
+  function finalHTML() {
+    const a = totals(state.summers[0]);
+    const b = totals(state.summers[1]);
+    let verdict;
+    if (b.notSold < a.notSold) verdict = `With last summer's tally in hand, not sold at market went from ${a.notSold}% to ${b.notSold}%.`;
+    else if (b.notSold === a.notSold) verdict = `Not sold at market stayed at ${a.notSold}%. One summer of tally is a short record.`;
+    else verdict = `Not sold at market went from ${a.notSold}% to ${b.notSold}%. One summer of tally is a short record.`;
+    if (b.away > a.away) verdict += ` Turned away went up, from ${fmt(a.away)} to ${fmt(b.away)} pounds.`;
+    return '<h2 id="end-h" tabindex="-1">Summer 2 is over</h2>' +
+      `<div class="last">${resultHTML(1, WEEKS - 1, 3)}</div>` +
+      '<table class="compare"><caption>Two summers side by side</caption>' +
+      '<thead><tr><td></td><th scope="col">Summer 1</th><th scope="col">Summer 2</th></tr></thead><tbody>' +
+      `<tr><th scope="row">Money</th><td>${dollars(a.sold)}</td><td>${dollars(b.sold)}</td></tr>` +
+      `<tr><th scope="row">Not sold at market</th><td>${a.notSold}%</td><td>${b.notSold}%</td></tr>` +
+      `<tr><th scope="row">Turned away</th><td>${fmt(a.away)}<span class="u"> lb</span></td><td>${fmt(b.away)}<span class="u"> lb</span></td></tr>` +
+      '</tbody></table>' +
+      `<p class="verdict">${verdict}</p>` +
+      '<div class="closing"><p>Her three seasons of records did the same: not sold at market went from 46% to 19%.</p>' +
+      '<p>Only the tally tells you what your market buys. No budget can.</p></div>' +
+      '<button type="button" class="btn" data-action="again">Play again</button>';
+  }
+
+  function render(just = -1) {
+    const p = state.phase;
+    document.body.dataset.phase = p;
+    el.intro.hidden = p !== 'intro';
+    el.game.hidden = p === 'intro';
+    el.status.hidden = p === 'intro';
+    if (p === 'intro') return;
+
+    const s = cur();
+    el.status.innerHTML = statusHTML();
+    el.decide.hidden = p !== 'play';
+    el.end.hidden = p === 'play';
+    el.result.hidden = !(p === 'play' && s.rows.length > 0);
+    if (p === 'play') {
+      const w = state.week;
+      const k = s.weather[w];
+      el.dayH.textContent = `Saturday, ${DATES[w]}`;
+      el.forecast.innerHTML = `${ICON[k]}<span>Forecast: <strong>${WEATHER[k].name}</strong></span>`;
+      el.lookup.hidden = state.summer !== 1;
+      if (state.summer === 1) el.lookup.innerHTML = lookupHTML(w);
+      if (s.rows.length) el.result.innerHTML = resultHTML(state.summer, s.rows.length - 1, 2, 'result-h');
+    } else {
+      el.end.innerHTML = p === 'summerEnd' ? summerEndHTML() : finalHTML();
+    }
+
+    const second = state.summer === 1;
+    el.past.hidden = !second;
+    if (second) {
+      el.pastH.textContent = p === 'final' ? 'Your market tally, summer 1' : "Last summer's tally";
+      el.pastNote.hidden = p === 'final';
+      el.pastSheet.innerHTML = tallyHTML(0, { same: p === 'play' ? state.week : -1 });
+    }
+    el.nowH.textContent = p === 'final' ? 'Your market tally, summer 2' : 'Your market tally';
+    el.nowNote.hidden = p === 'final';
+    el.nowSheet.innerHTML = tallyHTML(state.summer, { next: p === 'play' ? state.week : -1, just });
+  }
+
+  // Live regions: clear, then set, so a repeated message is still read
+  function say(node, text) {
+    node.textContent = '';
+    clearTimeout(node._t);
+    node._t = setTimeout(() => { node.textContent = text; }, 80);
+  }
+
+  function marketWords(si, w) {
+    const s = state.summers[si];
+    const r = s.rows[w];
+    let text = `${DATES[w]} at market, ${WEATHER[s.weather[w]].name.toLowerCase()}. ${outcome(r).join(' ')} ${dollars(r.sold)} for the day.`;
+    if (state.phase === 'play') {
+      const k = cur().weather[state.week];
+      text += ` Next: Saturday, ${DATES[state.week]}. Forecast: ${WEATHER[k].name.toLowerCase()}.`;
+    } else {
+      text += ` That was the last Saturday of summer ${si + 1}.`;
+    }
+    return text;
+  }
+
+  function toTop(target) {
+    window.scrollTo({ top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    target.focus({ preventScroll: true });
+  }
+
+  function setPounds(v, spoken) {
+    v = Math.min(MAX_LB, Math.max(0, Math.round(v / 10) * 10));
+    state.pounds = v;
+    el.pounds.value = String(v);
+    el.pounds.setAttribute('aria-valuetext', `${v} pounds`);
+    el.pounds.style.setProperty('--fill', `${(100 * v) / MAX_LB}%`);
+    el.value.textContent = String(v);
+    if (spoken) say(el.poundsLive, `${v} pounds`);
+  }
+
+  function newGame() {
+    state.summers = [drawSummer()];
+    state.summer = 0;
+    state.week = 0;
+    state.phase = 'play';
+    setPounds(100);
+    render();
+    toTop(el.dayH);
+  }
+
+  function startSummer2() {
+    state.summers[1] = drawSummer();
+    state.summer = 1;
+    state.week = 0;
+    state.phase = 'play';
+    render();
+    toTop(el.dayH);
+  }
+
+  function goToMarket() {
+    if (state.phase !== 'play') return;
+    const s = cur();
+    const w = state.week;
+    const brought = state.pounds;
+    const demand = s.demand[w];
+    const sold = Math.min(brought, demand);
+    s.rows.push({ brought, sold, home: brought - sold, away: Math.max(0, demand - brought) });
+    state.week += 1;
+    if (state.week === WEEKS) state.phase = state.summer === 0 ? 'summerEnd' : 'final';
+    render(w);
+    say(el.announce, marketWords(state.summer, w));
+    if (state.phase !== 'play') toTop($('end-h'));
+  }
+
+  el.start.addEventListener('click', newGame);
+  el.go.addEventListener('click', goToMarket);
+  el.pounds.addEventListener('input', () => setPounds(Number(el.pounds.value)));
+  el.minus.addEventListener('click', () => setPounds(state.pounds - 10, true));
+  el.plus.addEventListener('click', () => setPounds(state.pounds + 10, true));
+  el.end.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-action]');
+    if (!button) return;
+    if (button.dataset.action === 'summer2') startSummer2();
+    else if (button.dataset.action === 'again') newGame();
+  });
+
+  setPounds(100);
+  render();
+
+  // For tests: the game's state, including the market's hidden demand
+  window.__marketDay = { state, drawSummer, BASE, WEATHER, HOT_WEEK };
+})();
+</script>
+</body>
+</html>

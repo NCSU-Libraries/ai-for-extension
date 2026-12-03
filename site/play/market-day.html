@@ -197,6 +197,11 @@
   .t tr.next > *, .t tr.same > * { background: var(--soft); }
   .t tr.next > th, .t tr.same > th { box-shadow: inset 4px 0 0 var(--red); font-weight: 800; }
 
+  .howto { margin: 0 0 14px; background: #FFF; border: 2px solid var(--ink); border-radius: 8px; }
+  .howto summary { padding: 8px 14px; font-weight: 700; color: var(--ink); cursor: pointer; }
+  .howto ul { margin: 0; padding: 0 18px 14px 36px; }
+  .howto li { margin: 6px 0; }
+  .howto li b { color: var(--ink); }
   .foot { margin-top: 40px; padding-top: 18px; padding-bottom: 40px; border-top: 1px solid var(--rule); font-size: 15px; color: var(--muted); }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -219,6 +224,17 @@
     <p class="status" id="status" hidden></p>
   </div>
 
+<details class="howto">
+  <summary>How to play</summary>
+  <ul>
+    <li><b>Goal:</b> sell your tomatoes without much coming home and without turning many people away. Two summers, eight Saturdays each.</li>
+    <li><b>Each Saturday:</b> read the forecast, set the pounds to bring with the slider or the &minus;10 and +10 buttons, then press <b>Go to market</b>.</li>
+    <li><b>What happens:</b> the market buys an amount you don't see. Bring more and the rest comes home soft; bring less and you sell out while people ask for more.</li>
+    <li><b>Your tally:</b> every Saturday goes into it: what you brought, what sold and what came home. In summer 2, last summer's tally sits above it. Look up the rainy days and the late-summer weeks.</li>
+    <li><b>Score:</b> money, the share not sold at market, and the pounds turned away. The end puts the two summers side by side.</li>
+    <li>The market is made up, but it has a pattern (the weather and the season) that the tally lets you learn.</li>
+  </ul>
+</details>
   <section class="intro" id="intro" aria-label="How to play">
     <div class="sign" aria-hidden="true"><span class="crop">Tomatoes</span><span class="price">$3.41</span><span class="per">a pound</span></div>
     <div class="intro-text">

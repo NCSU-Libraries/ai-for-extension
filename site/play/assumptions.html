@@ -58,13 +58,29 @@
   .take { margin-top: 18px; background: var(--ink); color: #FFF; border-radius: 12px; padding: 14px 18px; font-size: 22px; font-weight: 700; }
   .take small { display: block; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: #FF9C9C; margin-bottom: 2px; }
   .score { font-size: clamp(44px, 10vw, 64px); font-weight: 800; color: var(--red); line-height: 1; margin: 8px 0; font-variant-numeric: tabular-nums; }
+  .howto { margin: 0 0 14px; background: #FFF; border: 2px solid var(--ink); border-radius: 8px; }
+  .howto summary { padding: 8px 14px; font-weight: 700; color: var(--ink); cursor: pointer; }
+  .howto ul { margin: 0; padding: 0 18px 14px 36px; }
+  .howto li { margin: 6px 0; }
+  .howto li b { color: var(--ink); }
   .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
 <header class="bar"><a href="../index.html"><span aria-hidden="true">← </span>The guide: Working with Farm Data</a><span aria-hidden="true"> · </span><h1>Spot the Assumption</h1></header>
-<main id="game"></main>
+<main>
+<details class="howto">
+  <summary>How to play</summary>
+  <ul>
+    <li><b>Each card</b> shows what an AI tool said in one of our test runs, beside what the source says.</li>
+    <li><b>Pick</b> the assumption behind the difference. Then read why, and how to catch it next time.</li>
+    <li><b>Nine cards,</b> and your score at the end. Play again shuffles the answers.</li>
+    <li>The AI answers are real, from our runs on November 20 and December 2, 2026. The guide has the full runs in each part's "What we got" box.</li>
+  </ul>
+</details>
+<div id="game"></div>
+</main>
 <p id="status" class="visually-hidden" aria-live="polite"></p>
 
 <script>

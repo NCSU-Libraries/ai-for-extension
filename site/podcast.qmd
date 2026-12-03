@@ -1,0 +1,64 @@
+---
+title: "The farmer's question"
+subtitle: "A podcast about the data hour, in under three minutes"
+toc: false
+number-sections: false
+---
+
+<!-- The transcript below is written from instructor/podcast/script.md, the script the audio was voiced from. After
+re-voicing, copy the new MP3 to site/podcast/ and rewrite this page from the script the same way. -->
+
+```{=html}
+<figure class="pod">
+<audio controls preload="metadata" src="podcast/the-farmers-question.mp3" style="width:100%" aria-describedby="pod-cap"></audio>
+<figcaption id="pod-cap" class="fig-caption">2 min 27 s. Two hosts walk through the hour: one made-up farmer, her question, and what three seasons of records did for her.</figcaption>
+</figure>
+```
+
+This podcast is made with AI. The script was drafted with an AI tool and checked against the guide, and the two voices
+come from an open AI speech model, Kokoro, run on a laptop. The farm is made up, and every number in it is in
+[the guide](index.html).
+
+::: {.callout-note collapse="true" icon=false}
+## Transcript
+
+**Host 1:** Farmers ask Extension staff a fair question. "You tell me to collect data, but how is it helping me in the long run?"
+
+**Host 2:** In the data hour, we answer it with one farmer. She's made up, but her numbers sit in the range of real published sources.
+
+**Host 1:** She has five acres in Kent County, Delaware. Sandy loam, a drip line over about an acre, one weekly farmers market, and ten thousand dollars to start. She works alone.
+
+**Host 2:** Before her first season, she asks an AI tool for a budget. A thousand square feet of tomatoes.
+
+**Host 1:** And it gives her one, fast. A clean table, a break-even price, three risks.
+
+**Host 2:** Here's the thing. The University of Delaware publishes a budget for that exact plot. And UD's budget ends five hundred and fifty-one dollars in the red. That's with her two hundred and twenty-five hours counted at zero.
+
+**Host 1:** So which one is right?
+
+**Host 2:** Neither, exactly. A published budget is someone's typical farm. UD says so itself: published budgets are only a general guideline.
+
+**Host 1:** And an AI's budget is even more general. Every difference between the two is an assumption you can name. How much sells. At what price. Whether her time counts.
+
+**Host 2:** So where does she get numbers that are hers?
+
+**Host 1:** From records. Three simple ones. At every market, what she brought, what sold, and what came home. One week of field hours each month. And her receipts.
+
+**Host 2:** Writing things down after a long market day is the part that doesn't happen, though.
+
+**Host 1:** So she talks into her phone on the way home, and an AI tool turns the note into rows. With one rule: use only the numbers she said.
+
+**Host 2:** And after three seasons?
+
+**Host 1:** In season one, she had about nine thousand dollars left after crop costs. In season three, about seventeen thousand seven hundred, on fewer acres. Her July went from a hundred and seventy-four field hours to ninety-seven.
+
+**Host 2:** And what didn't sell at market went from almost half to about a fifth.
+
+**Host 1:** Her records told her something no budget could. Her market, not her land, is the limit.
+
+**Host 2:** So what would you tell her next?
+
+**Host 1:** That's where the hour ends, and where your farmers start. Bring an AI tool you're allowed to use for work. Everything we paste is made up.
+
+**Host 2:** The voices you just heard are made by AI, and the farm is made up. Every number is in the guide, so check them.
+:::

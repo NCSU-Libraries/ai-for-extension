@@ -29,4 +29,6 @@ document.querySelectorAll('nav.navbar .nav-link i.bi[role="img"]').forEach(funct
   if (a && name && !a.getAttribute('aria-label')) a.setAttribute('aria-label', name);
   i.removeAttribute('role'); i.removeAttribute('aria-label'); i.setAttribute('aria-hidden', 'true');
 });
+// The games menu's toggle opens a menu, so it's a button, not a link (Quarto marks it role="link").
+document.querySelectorAll('nav.navbar .dropdown-toggle[role="link"]').forEach(function (a) { a.setAttribute('role', 'button'); });
 </script>

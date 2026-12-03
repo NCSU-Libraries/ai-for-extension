@@ -33,6 +33,16 @@ website:
         href: map.qmd
         text: " "             # without this, Quarto prints the map's title beside the icon
         aria-label: "Map"
+      - icon: controller
+        text: " "
+        aria-label: "Games"
+        menu:
+          - text: "Frost Night"
+            href: play/frost-night.html
+          - text: "Market Day"
+            href: play/market-day.html
+          - text: "Spot the Assumption"
+            href: play/assumptions.html
   page-footer:
     left: "NC State University Libraries · [Data Science Services](https://www.lib.ncsu.edu/staff/department/data-science-services)"
     right: "Content [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · Code MIT · The farm is made up for teaching"

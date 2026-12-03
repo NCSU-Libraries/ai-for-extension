@@ -33,8 +33,9 @@ Delaware and the Delaware Department of Agriculture.
   left margin, and each part's layout follows its own width (container queries), so it stacks beside Zoom. What's
   needed only before or after the session folds: Before we start, the Extra boxes and the Reference lists (2026-12-02).
   A second page, the map (`map.html`), is only for screen sharing: the hour's steps in big type, in a narrow window
-  beside the presenter's AI chat. The navbar's one item, a map icon, opens it, and the logo goes back to the guide;
-  the navbar never folds into a menu button (`collapse: false`).
+  beside the presenter's AI chat. The navbar has two icons: a map, which opens it, and a game controller, whose menu
+  opens the three games in `site/play/`. The logo goes back to the guide, and the navbar never folds into a menu
+  button (`collapse: false`).
   1. *What her records said:* season 1 to 3, left after crop costs $9,065 to $17,673, July field hours 174 to 97, not
      sold at market 46% to 19%, on fewer acres. Her tomato rows turned into the planner's numbers (a drawing), and a
      per-crop table of harvested against sold.
@@ -65,7 +66,7 @@ Delaware and the Delaware Department of Agriculture.
 | --- | --- |
 | `site/index.qmd` | The whole site, one page: Welcome (the farm map, what you can paste, by employer), 1 Budget a crop (CRAFT prompt, checked against UD's 2026 small-scale tomato budget and its waterfall), 2 Plan a garden (frost date against UD's fact sheet), 3 From notes to records (a made-up voice note, then a rules follow-up), 4 What records do in the long run (4.1 to 4.3 are the planner; 4.4 NAP and WFRP), 5 Wrapping up (three habits, teach it yourself), Reference (with the made-up farm's sources) |
 | `site/map.qmd`, `site/map/` | The map: the hour on one narrow screen, to share on Zoom beside an AI chat. Every part on one scrolling page; a sticky bar shows the stops (the one scrolled to fills in) with Back and Next, which jump a part (so do ← and →). No clock and no clicking through steps (Alp, 2026-12-02). Its numbers are `{{< var >}}`s. Each prompt has Copy (the exact text) and Show the prompt: the CRAFT prompts cut into their five parts, as the ai-idig guide showed its PARTS prompt, with the phrases worth talking about marked. Both come from `map/prompts.js` |
-| `site/play/` | Experimental extras, not linked from the guide (Alp, 2026-12-03: "something to elicit interest"). `frost-night.html`: a pixel-art spring in a Dover garden; plant early tomatoes, cover them on frost nights, and trust the AI helper's April 9 (the Almanac's 3 in 10 date) or check UD's dates. `market-day.html`: two summers of choosing how many pounds of tomatoes to bring, where summer 1's tally helps in summer 2 (`?seed=N` repeats a game). `assumptions.html`: Spot the Assumption, nine real AI answers from `instructor/dry-run.md` beside their sources. Single files, no libraries. Their facts are typed in from the guide and `dry-run.md`; their odds and prices are made up for play, and each says so |
+| `site/play/` | Experimental extras, in the navbar's games menu but not in the guide's text (Alp, 2026-12-03: "something to elicit interest"). Each links back to the guide. `frost-night.html`: a pixel-art spring in a Dover garden; plant early tomatoes, cover them on frost nights, and trust the AI helper's April 9 (the Almanac's 3 in 10 date) or check UD's dates. `market-day.html`: two summers of choosing how many pounds of tomatoes to bring, where summer 1's tally helps in summer 2 (`?seed=N` repeats a game). `assumptions.html`: Spot the Assumption, nine real AI answers from `instructor/dry-run.md` beside their sources. Single files, no libraries. Their facts are typed in from the guide and `dry-run.md`; their odds and prices are made up for play, and each says so |
 | `tools/extract_prompts.py` | Writes `site/map/prompts.js` from the prompt boxes in `index.qmd`: each prompt's exact text, its CRAFT parts and its marked phrases (listed in the script). Stops if a prompt, a CRAFT part or a marked phrase goes missing |
 | `site/planner/planner.js`, `planner.css` | The planner in part 4: the records cards and table, the four steps, the sliders, the field view, the hours chart, the three prompts. It finds its parts anywhere on the page by their `pl-` ids |
 | `site/planner/farm-data.js` | Generated: the farm, the crops (with their letters), and the two sets of numbers |
@@ -78,7 +79,7 @@ Delaware and the Delaware Department of Agriculture.
 | `site/video/{budget,garden,notes}.mp4`, `site/_vid-*.md` | Each part's "watch it" video in its "What we got" box: the guide's prompt run in a real AI tool, free and signed out, then the guide's checks over the answer. `tools/record-ai.mjs tools/videos/<name>.json` records one and writes its transcript; the config holds the tool, the prompts' anchors, the captions and the patterns that find each check's passage |
 | `site/video/calculator.mp4`, `site/_vid-calculator.md` | The 4.3 video, its poster, and its transcript, all written by `tools/record-calculator.mjs` from the real pages; the numbers its captions state are in `tools/calculator-video.json` |
 | `site/theme/site.scss` | The theme. `$crop-colors` holds the six crop colors once, as CSS variables the planner also reads |
-| `site/theme/callouts.html` | Gives Quarto's collapsible boxes button semantics and keyboard access, opens a folded box when a link points at it (`#setup`, `#sources`), names the navbar landmark, and names the map icon's link "Map" (Quarto puts the label on the icon, not the link) |
+| `site/theme/callouts.html` | Gives Quarto's collapsible boxes button semantics and keyboard access, opens a folded box when a link points at it (`#setup`, `#sources`), names the navbar landmark, names the navbar icons' links (Quarto puts the label on the icon, not the link), and makes the games menu's toggle a button |
 
 ## Commands
 

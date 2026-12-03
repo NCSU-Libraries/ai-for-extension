@@ -9,7 +9,8 @@ include-after-body:
     <script src="planner/planner.js"></script>
 ---
 
-[{{< var event.name >}} · {{< var event.date >}} · {{< var event.time >}}, {{< var event.format >}}]{.small-muted}
+[{{< var event.name >}} · {{< var event.date >}} · {{< var event.time >}}, {{< var event.format >}}]{.small-muted}\
+[Short link to this page:]{.small-muted} [go.ncsu.edu/ai-for-extension](https://go.ncsu.edu/ai-for-extension){.golink}
 
 ::: {.callout-important collapse="false"}
 ## How to use this guide

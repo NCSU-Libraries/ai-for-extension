@@ -19,7 +19,7 @@ Delaware and the Delaware Department of Agriculture.
 - **Repo:** `NCSU-Libraries/ai-for-extension` (<https://github.com/NCSU-Libraries/ai-for-extension>), published at
   <https://ncsu-libraries.github.io/ai-for-extension/> by the Pages workflow; the local folder is `delaware-ai`. The go
   link <https://go.ncsu.edu/ai-for-extension> redirects there (a 302; Alp, 2026-12-03). Give people the go link (the
-  map, Teach it yourself, the chat, the email, Kristy's break slide); deep links to a section and NotebookLM's
+  top of the guide, the map, Teach it yourself, the chat, the email, Kristy's break slide); deep links to a section and NotebookLM's
   sources keep the github.io address.
 - **Private plan:** `instructor/` (gitignored, its own git repo) holds `plan.md` (run of show, decisions, open
   items) and `sources.md` (the research behind every number and link).

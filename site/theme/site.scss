@@ -130,6 +130,8 @@ td code { overflow-wrap: anywhere; }
 
 .shot { border: 1px solid $ncsu-lt-gray; border-radius: 10px; box-shadow: 0 10px 28px rgba(0,0,0,0.10); }
 .small-muted { color: $ncsu-md-gray; font-size: 0.9rem; }
+// The go link under the title: easy to read off a shared screen, and to type.
+.golink { font-family: $font-family-monospace; font-weight: 600; font-size: 1.05rem; white-space: nowrap; }
 
 kbd {
   background: #FFF; color: #1A1A1A; border: 1px solid #BBB; border-bottom-width: 3px; border-radius: 5px;

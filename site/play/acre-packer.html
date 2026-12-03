@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acre Packer</title>
+<meta name="description" content="A puzzle on the made-up farm from part 4 of the guide: plant six crops on her 5 acres and find the plan that leaves the most after crop costs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Inter:wght@400;600;700;800&display=swap">
+<style>
+  /* Acre Packer: her 5 acres as 100 plots of 0.05 acre, six crops, and the planner's arithmetic from part 4 of the
+     guide. Every number about the farm comes from ../planner/farm-data.js (window.FARM), and the scoring is copied
+     from planner.js, so the game and the planner always agree. Plain HTML, no canvas: every control is a real
+     button and every meter is text. Light theme, the guide's NC State red. Pixelify Sans only for large titles: its
+     capital C reads as O when small, and C is sweet corn's letter. Dollar amounts stay out of it too: its 5 reads as S. */
+  :root {
+    --red: #CC0000; --ink: #1A1A1A; --text: #3D3D3D; --muted: #6D6E71; --rule: #E6E1DA; --paper: #FAF8F5;
+    --good: #1E6B3A; --warn: #8A3B00; --warn-bg: #FFF1E0; --track: #EFEAE3; --track-edge: #948C83; --used: #44515E;
+    --gold: #F5B800; --soil: #6D4C41; --hover: #F3EFE9;
+    /* The guide's crop colors (site.scss), each with the letter color that passes 4.5:1 on it. */
+    --crop-tomatoes: #D6336C; --crop-tomatoes-ink: #FFFFFF; --crop-corn: #F2A600; --crop-corn-ink: #0B0B0B;
+    --crop-squash: #4156A1; --crop-squash-ink: #FFFFFF; --crop-kale: #008A17; --crop-kale-ink: #FFFFFF;
+    --crop-sweetpotato: #9B4DCA; --crop-sweetpotato-ink: #FFFFFF; --crop-watermelon: #EE7FAC; --crop-watermelon-ink: #0B0B0B;
+    --crop-empty: #E4DED3;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--text); font: 400 17px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  html { scroll-padding-top: 12px; }
+  .bar { background: var(--red); color: #FFF; padding: 12px max(16px, calc((100% - 960px) / 2)); font-weight: 700; }
+  .bar a { color: #FFF; }
+  .bar a:focus-visible { outline: 3px solid #FFF; outline-offset: 3px; }
+  /* Frost Night sets its name in Pixelify here; at this size Pixelify's c reads as o ("Aore Paoker"), so Inter. */
+  .bar h1 { display: inline; margin: 0; font: 800 1em Inter, system-ui, sans-serif; letter-spacing: 0.01em; }
+  main { max-width: 960px; margin: 0 auto; padding: 16px 16px 40px; }
+  button:focus-visible, a:focus-visible, summary:focus-visible, h2:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  [hidden] { display: none !important; }
+
+  /* How to play, panels and buttons: the same as Frost Night */
+  .howto { margin: 0 0 14px; background: #FFF; border: 2px solid var(--ink); border-radius: 8px; }
+  .howto summary { padding: 8px 14px; font-weight: 700; color: var(--ink); cursor: pointer; }
+  .howto ul { margin: 0; padding: 0 18px 14px 36px; }
+  .howto li { margin: 6px 0; }
+  .howto li b { color: var(--ink); }
+  .panel { margin: 0 0 14px; background: #FFF; border: 3px solid var(--ink); border-radius: 8px; padding: 16px 18px; }
+  .panel h2 { font: 700 clamp(24px, 4.5vw, 34px) "Pixelify Sans", Inter, sans-serif; color: var(--ink); margin: 0 0 8px; line-height: 1.15; }
+  .panel p { margin: 0 0 10px; }
+  .small { font-size: 14px; color: var(--muted); }
+  .btn { font: 700 17px Inter, system-ui, sans-serif; border: 3px solid var(--ink); background: var(--red); color: #FFF; border-radius: 6px; padding: 8px 18px; cursor: pointer; box-shadow: 0 4px 0 var(--ink); text-decoration: none; display: inline-block; }
+  .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
+  .btn.quiet { background: #FFF; color: var(--ink); }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; align-items: center; }
+  .actions + .small { margin-top: 14px; }
+  .take { margin-top: 14px; background: var(--ink); color: #FFF; border-radius: 8px; padding: 12px 16px; font-weight: 700; font-size: 19px; }
+  .take small { display: block; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: #FF9C9C; }
+  .panel.done { box-shadow: inset 0 0 0 4px var(--gold); }
+  .bigstars { display: flex; gap: 10px; margin: 2px 0 12px; }
+  .bigstars svg { width: 46px; height: auto; display: block; }
+  .bigstars .sf { fill: var(--gold); }
+  .bigstars .so { fill: var(--ink); }
+  .panel p.amount { margin: 0 0 8px; font: 800 clamp(24px, 4vw, 30px)/1.2 Inter, system-ui, sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  /* The level, and the buttons that work on the whole plan */
+  .levelbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 16px; margin: 0 0 14px; }
+  .lv { flex: 1 1 300px; min-width: 0; }
+  .lv h2 { margin: 0; font: 700 clamp(24px, 4.2vw, 32px)/1.15 "Pixelify Sans", Inter, sans-serif; color: var(--ink); }
+  .lv h2 .kicker { display: block; margin-bottom: 2px; font: 700 13px/1.3 Inter, system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--red); }
+  .lv p { margin: 4px 0 0; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tool { font: 600 15px/1.2 Inter, system-ui, sans-serif; color: var(--ink); background: #FFF; border: 2px solid var(--ink); border-radius: 6px; padding: 8px 12px; min-height: 40px; cursor: pointer; }
+  .tool:hover { background: var(--hover); }
+  .tool.go { background: var(--red); border-color: var(--ink); color: #FFF; }
+  .note { flex: 1 1 100%; margin: 0; padding: 8px 12px; background: #FFF; border-left: 6px solid var(--red); border-radius: 6px; }
+
+  /* The board: one column on a phone; score and field side by side from 820px */
+  .board { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 820px) {
+    .board { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "score field" "crops meters"; align-items: start; }
+    .score { grid-area: score; align-self: stretch; } .crops { grid-area: crops; }
+    .fieldcard { grid-area: field; align-self: stretch; } .meters { grid-area: meters; }
+  }
+  .card { background: #FFF; border: 3px solid var(--ink); border-radius: 8px; padding: 12px 16px 14px; min-width: 0; }
+  .card h3 { margin: 0 0 8px; font: 700 13px/1.3 Inter, system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+  /* Score */
+  .score-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; }
+  .big { margin: 0; font: 800 clamp(42px, 8vw, 58px)/1 Inter, system-ui, sans-serif; color: var(--ink); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .stars { display: flex; gap: 8px; }
+  .star { display: grid; justify-items: center; gap: 3px; }
+  .star svg { width: 38px; height: auto; display: block; }
+  .star .st { font: 600 12px/1.2 Inter, system-ui, sans-serif; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .star .sf { fill: #FFFFFF; }
+  .star .so { fill: #8A8378; }
+  .star.on .sf { fill: var(--gold); }
+  .star.on .so { fill: var(--ink); }
+  .fit { margin: 12px 0 0; font-weight: 700; }
+  .fit.ok { color: var(--good); }
+  .fit.bad { color: var(--red); }
+  .fit.none { color: var(--muted); }
+  .hint { margin: 2px 0 0; font-size: 15px; color: var(--muted); }
+
+  /* Crops */
+  .croplist { list-style: none; margin: 0; padding: 0; }
+  .crow { padding: 9px 0; border-top: 1px solid var(--rule); }
+  .crow:first-child { border-top: 0; padding-top: 2px; }
+  .ctop { display: flex; align-items: center; gap: 10px; }
+  .sw { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 3px; font: 800 15px/1 Inter, system-ui, sans-serif; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18); }
+  .cname { flex: 1; min-width: 0; font-weight: 700; color: var(--ink); }
+  .stepper { display: flex; align-items: center; gap: 6px; flex: none; }
+  .step { width: 44px; height: 44px; display: grid; place-items: center; padding: 0 0 2px; border: 3px solid var(--ink); border-radius: 6px; background: #FFF; color: var(--ink); font: 700 26px/1 Inter, system-ui, sans-serif; cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
+  .step:hover { background: var(--hover); }
+  .step:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+  .step[aria-disabled="true"] { color: #8A8378; border-color: #A8A29A; background: #FFF; box-shadow: none; transform: none; cursor: default; }
+  .val { width: 52px; text-align: center; }
+  .val .n { display: block; font: 800 20px/1.1 Inter, system-ui, sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .val .u { display: block; font: 600 12px/1.2 Inter, system-ui, sans-serif; color: var(--muted); }
+  .cline { margin: 4px 0 0 38px; font-size: 15px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+  .full { display: inline-block; margin-left: 4px; padding: 0 8px; border: 2px solid var(--warn); border-radius: 999px; background: var(--warn-bg); color: var(--warn); font: 700 12.5px/1.5 Inter, system-ui, sans-serif; white-space: nowrap; vertical-align: 1px; }
+
+  /* Her field: plots of one step each, a row to the acre, filled crop by crop */
+  .field { display: grid; gap: 2px; padding: 4px; background: var(--soil); border: 3px solid var(--ink); border-radius: 6px; container-type: inline-size; }
+  .plot { aspect-ratio: 1 / 1; display: grid; place-items: center; font: 800 clamp(9px, 3.3cqi, 14px)/1 Inter, system-ui, sans-serif; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.16); }
+  .plot.empty { box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.06); }
+  .cap { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+  .cap .otag { color: var(--red); font-weight: 700; }
+  .c-tomatoes { background: var(--crop-tomatoes); color: var(--crop-tomatoes-ink); }
+  .c-corn { background: var(--crop-corn); color: var(--crop-corn-ink); }
+  .c-squash { background: var(--crop-squash); color: var(--crop-squash-ink); }
+  .c-kale { background: var(--crop-kale); color: var(--crop-kale-ink); }
+  .c-sweetpotato { background: var(--crop-sweetpotato); color: var(--crop-sweetpotato-ink); }
+  .c-watermelon { background: var(--crop-watermelon); color: var(--crop-watermelon-ink); }
+  .plot.empty { background: var(--crop-empty); }
+
+  /* Meters: the bar's track is her limit (the black line); past it, the plan is over */
+  .meter { margin: 0 0 12px; }
+  .mhead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; font-weight: 700; color: var(--ink); }
+  .mval { font-variant-numeric: tabular-nums; }
+  .otag { color: var(--red); font-weight: 700; }
+  .mbar { position: relative; height: 14px; margin-top: 5px; }
+  .mbar .track { position: absolute; top: 0; bottom: 0; left: 0; width: 80%; background: var(--track); border: 1px solid var(--track-edge); border-radius: 3px; }
+  .mbar .fill { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: var(--used); border-radius: 3px 0 0 3px; transition: width 0.2s; }
+  .mbar .over { position: absolute; top: 0; bottom: 0; left: 80%; width: 0; background: repeating-linear-gradient(135deg, var(--red) 0 4px, #7A0000 4px 7px); transition: width 0.2s; }
+  .mbar .limit { position: absolute; top: -4px; bottom: -4px; left: calc(80% - 1.5px); width: 3px; background: var(--ink); border-radius: 1px; }
+  .mlabel { margin: 14px 0 0; font-weight: 700; color: var(--ink); }
+  .mkey { margin: 0 0 4px; font-size: 14px; color: var(--muted); }
+  .hours { list-style: none; margin: 0; padding: 0; }
+  .hrow { display: grid; grid-template-columns: 2.6em minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; padding: 4px 0; }
+  .hm { font-weight: 700; color: var(--ink); }
+  .ht { min-width: 6.2em; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ht .otag { display: block; font-size: 14px; line-height: 1.25; }
+  .hrow.is-over .hm, .hrow.is-over .hnum { color: var(--red); font-weight: 700; }
+
+  @media (max-width: 520px) {
+    .cline { margin-left: 0; }
+    .panel { padding: 14px 14px; }
+    .card { padding: 12px 12px 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<header class="bar"><a href="../index.html"><span aria-hidden="true">← </span>The guide: Working with Farm Data</a><span aria-hidden="true"> · </span><h1>Acre Packer</h1></header>
+<main>
+<details class="howto">
+  <summary>How to play</summary>
+  <ul>
+    <li><b>Goal:</b> find the plan that leaves the most after crop costs and still fits. A plan fits when it stays inside her land, her money and her field hours in every month. A plan that doesn't fit earns no stars.</li>
+    <li><b>Stars:</b> level 1, with one market day, gives stars at <span data-fill="stars1"></span>. Level 2, with a second market day, at <span data-fill="stars2"></span>. Three stars is the best plan there is.</li>
+    <li><b>Buttons:</b> − and + take away or add <span data-fill="step"></span> acre of a crop, from none to <span data-fill="max"></span> acre. <b>Start from her season-1 plan</b> loads the plan she made from published budgets. <b>Clear</b> empties the field. <b>Restart</b> goes back to level 1.</li>
+    <li><b>Meters:</b> land is out of her <span data-fill="acres"></span> acres, crop costs out of her <span data-fill="cash"></span>, and field hours out of the hours she has each month, working alone. A month that's over turns red and says by how many hours.</li>
+    <li><b>More acres don't always help:</b> each crop says what it grows and what her market buys. Once it grows more than her market buys, it says “market full”, and more acres only add cost.</li>
+    <li><b>The numbers</b> are her records from part 4 of the guide: yields, prices, crop costs, field hours and what her market buys. The farm is made up.</li>
+  </ul>
+</details>
+<section class="panel" id="panel"></section>
+<div id="game" hidden>
+  <div class="levelbar">
+    <div class="lv"><h2 id="level-h" tabindex="-1"></h2><p id="level-p"></p></div>
+    <div class="tools">
+      <button type="button" class="tool" id="season1-btn">Start from her season-1 plan</button>
+      <button type="button" class="tool" id="clear-btn">Clear</button>
+      <button type="button" class="tool" id="restart-btn">Restart</button>
+      <button type="button" class="tool go" id="next-btn" hidden>Next level</button>
+    </div>
+    <p class="note" id="note" hidden></p>
+  </div>
+  <div class="board">
+    <section class="card score" aria-labelledby="score-h">
+      <h3 id="score-h">Left after crop costs</h3>
+      <div class="score-top">
+        <p class="big" id="kept">$0</p>
+        <div class="stars" id="stars" role="img"></div>
+      </div>
+      <p class="fit none" id="fit"></p>
+      <p class="hint" id="hint"></p>
+    </section>
+    <section class="card crops" aria-labelledby="crops-h">
+      <h3 id="crops-h">Her crops</h3>
+      <ul class="croplist" id="crops"></ul>
+    </section>
+    <section class="card fieldcard" aria-labelledby="field-h">
+      <h3 id="field-h">Her field</h3>
+      <div class="field" id="field" role="img"></div>
+      <p class="cap" id="field-cap"></p>
+    </section>
+    <section class="card meters" aria-labelledby="meters-h">
+      <h3 id="meters-h">Her limits</h3>
+      <div class="meter"><div class="mhead"><span>Land</span><span class="mval" id="land-t"></span></div><div class="mbar" id="land-bar" aria-hidden="true"></div></div>
+      <div class="meter"><div class="mhead"><span>Crop costs</span><span class="mval" id="cash-t"></span></div><div class="mbar" id="cash-bar" aria-hidden="true"></div></div>
+      <p class="mlabel">Field hours each month</p>
+      <p class="mkey">The bar is what the plan needs. The black line is what she has, working alone.</p>
+      <ul class="hours" id="hours"></ul>
+    </section>
+  </div>
+</div>
+<noscript><p>This game needs JavaScript.</p></noscript>
+<p id="say" class="visually-hidden" aria-live="polite"></p>
+</main>
+
+<script src="../planner/farm-data.js"></script>
+<script>
+(function () {
+"use strict";
+const $ = (id) => document.getElementById(id);
+const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else n.setAttribute(k, v); }
+  n.append(...kids.filter((k) => k != null)); return n;
+}
+function button(text, onClick, cls = "btn") { const b = el("button", { type: "button", class: cls, text }); b.addEventListener("click", onClick); return b; }
+const say = (t) => { $("say").textContent = t; };
+
+const F = window.FARM;
+if (!F) {
+  $("panel").replaceChildren(el("h2", { text: "The farm's numbers didn't load" }),
+    el("p", { text: "This game reads her numbers from the guide's planner. Open it from the guide's site." }),
+    el("div", { class: "actions" }, el("a", { class: "btn quiet", href: "../index.html", text: "Open the guide" })));
+  return;
+}
+
+// ---- Her numbers and the planner's arithmetic ---------------------------------------------------------------------
+// cropResult, planResult, hoursHave, demand and search are copied from planner.js. The planner reads "second market
+// day" from its state; here it's an argument, and the set is always her own numbers ("records"). A crop grows acres
+// x yield; the market buys up to its limit; what's left is sales less crop costs. A plan fits when it stays inside
+// her land, her money and her hours in every month. A second market day multiplies what her market buys and takes
+// hours from the months she has.
+const crops = F.crops, months = F.months, farm = F.farm;
+const step = farm.step, maxSteps = Math.round(farm.maxAcresPerCrop / step);
+const SET = "records";
+const toSteps = (plan) => crops.map((c) => Math.round((plan[c.id] || 0) / step));
+const PLANS = Math.pow(maxSteps + 1, crops.length);
+
+const demand = (second) => (second ? farm.secondMarket.demand : 1);
+const hoursHave = (second) => farm.hours.map((h, m) => h - (second ? farm.secondMarket.hoursLost[m] : 0));
+
+function cropResult(i, k, second) {
+  const n = F.sets[SET].crops[crops[i].id];
+  const a = k * step;
+  const limit = n.marketLimit == null ? null : n.marketLimit * demand(second);
+  const out = { acres: a, cost: a * n.cost, hours: n.hours.map((h) => a * h), limit };
+  for (const [year, y] of [["typical", n.yield], ["dry", n.dryYield]]) {
+    if (y == null) { out[year] = null; continue; }
+    const grown = a * y, sold = limit == null ? grown : Math.min(grown, limit);
+    out[year] = { grown, sold, notSold: grown - sold, kept: sold * n.price - out.cost };
+  }
+  return out;
+}
+
+function planResult(steps, second) {
+  const per = steps.map((k, i) => cropResult(i, k, second));
+  const have = hoursHave(second);
+  const hours = months.map((_, m) => per.reduce((s, r) => s + r.hours[m], 0));
+  const land = per.reduce((s, r) => s + r.acres, 0);
+  const cost = per.reduce((s, r) => s + r.cost, 0);
+  const kept = per.reduce((s, r) => s + r.typical.kept, 0);
+  const over = months.map((name, m) => ({ name, need: hours[m], have: have[m] })).filter((x) => x.need > x.have + 1e-9);
+  const landOver = land > farm.acres + 1e-9, cashOver = cost > farm.cash + 1e-9;
+  return { per, have, hours, land, cost, kept, over, landOver, cashOver, fits: !landOver && !over.length && !cashOver };
+}
+
+// The planner's "Find the best plan": every plan, crop by crop, dropping a branch as soon as land, money or a month's
+// hours run out, or when it can't beat the best plan so far. It sets each level's third star.
+function search(second) {
+  const C = crops.length, M = months.length, have = hoursHave(second);
+  const pre = crops.map((_, i) => Array.from({ length: maxSteps + 1 }, (_, k) => cropResult(i, k, second)));
+  const bestAlone = pre.map((rs) => Math.max(...rs.map((r) => r.typical.kept)));
+  const tail = new Array(C + 1).fill(0);
+  for (let i = C - 1; i >= 0; i--) tail[i] = tail[i + 1] + bestAlone[i];
+  const hours = new Float64Array(M), steps = new Array(C).fill(0);
+  let best = null, bestScore = -Infinity, bestHours = Infinity;
+  function walk(i, land, cost, score) {
+    if (score + tail[i] < bestScore - 0.5) return;
+    if (i === C) {
+      let h = 0;
+      for (let m = 0; m < M; m++) h += hours[m];
+      if (score > bestScore + 0.5 || (Math.abs(score - bestScore) <= 0.5 && h < bestHours)) { bestScore = score; bestHours = h; best = steps.slice(); }
+      return;
+    }
+    for (let k = 0; k <= maxSteps; k++) {
+      const r = pre[i][k];
+      const l = land + r.acres, c = cost + r.cost;
+      if (l > farm.acres + 1e-9 || c > farm.cash + 1e-9) break;
+      let ok = true;
+      for (let m = 0; m < M; m++) { hours[m] += r.hours[m]; if (hours[m] > have[m] + 1e-9) ok = false; }
+      if (ok) { steps[i] = k; walk(i + 1, l, c, score + r.typical.kept); }
+      for (let m = 0; m < M; m++) hours[m] -= r.hours[m];
+      if (!ok) break;
+    }
+    steps[i] = 0;
+  }
+  walk(0, 0, 0, 0);
+  return { best, plans: PLANS };
+}
+
+// ---- The two levels -----------------------------------------------------------------------------------------------
+// One and two stars are set here; three stars is the best plan, found above.
+const LEVELS = {
+  1: { n: 1, second: false, title: "One market day", stars: [15000, 17000] },
+  2: { n: 2, second: true, title: "A second market day", stars: [22000, 25000] },
+};
+const LEVEL_COUNT = Object.keys(LEVELS).length;
+for (const L of Object.values(LEVELS)) {
+  L.best = search(L.second).best;
+  L.bestKept = planResult(L.best, L.second).kept;
+  L.stars = [...L.stars, Math.round(L.bestKept)];
+}
+
+// ---- Words and numbers --------------------------------------------------------------------------------------------
+const money = (v) => (v < 0 ? "−$" : "$") + Math.round(Math.abs(v)).toLocaleString("en-US");
+const num = (v) => Math.round(v).toLocaleString("en-US");
+const r2 = (v) => Math.round(v * 100) / 100;
+const acres = (a) => `${r2(a)} acre${r2(a) > 1 ? "s" : ""}`;
+const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const MONTH = { Apr: "April", May: "May", Jun: "June", Jul: "July", Aug: "August", Sep: "September", Oct: "October" };
+const monthName = (m) => MONTH[m] || m;
+const listText = (xs) => (xs.length <= 1 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]);
+const hoursWord = (x) => (x >= 0.95 ? `${num(x)} hour${num(x) === "1" ? "" : "s"}` : `${x.toFixed(1)} hours`);
+// A month just over her hours shows a decimal, so "140 of 140" never sits next to "over".
+const needText = (need, have) => (need > have + 1e-9 && Math.round(need) <= have ? need.toFixed(1) : num(need));
+const buys = (second) => (second ? "her two markets buy" : "her market buys");
+const isFull = (r) => r.limit != null && r.typical.grown > r.limit + 1e-9;
+
+function problems(res) {
+  const p = [];
+  if (res.landOver) p.push(`land over by ${acres(res.land - farm.acres)}`);
+  if (res.over.length > 2) p.push(`field hours over in ${listText(res.over.map((o) => monthName(o.name)))}`);
+  else res.over.forEach((o) => p.push(`${monthName(o.name)} over by ${hoursWord(o.need - o.have)}`));
+  if (res.cashOver) p.push(`crop costs over by ${money(res.cost - farm.cash)}`);
+  return p;
+}
+const fitText = (res) => (res.fits ? "Fits" : `Doesn't fit: ${problems(res).join("; ")}`);
+const starsFor = (res, L) => (res.fits ? L.stars.filter((t) => Math.round(res.kept) >= t).length : 0);
+
+// "0.15 acre each of tomatoes and kale; 0.45 acre of sweet corn"
+function planWords(steps) {
+  const groups = [];
+  steps.forEach((k, i) => {
+    if (!k) return;
+    let g = groups.find((x) => x.k === k);
+    if (!g) groups.push((g = { k, names: [] }));
+    g.names.push(crops[i].name.toLowerCase());
+  });
+  if (!groups.length) return "nothing planted";
+  return groups.map((g) => `${acres(g.k * step)} ${g.names.length > 1 ? "each " : ""}of ${listText(g.names)}`).join("; ");
+}
+
+// ---- State --------------------------------------------------------------------------------------------------------
+const zeros = () => crops.map(() => 0);
+const S = { mode: "intro", level: 1, steps: zeros(), solved: { 1: false, 2: false }, stars: 0, last: null, lead: "", note: "" };
+
+// ---- Building the page --------------------------------------------------------------------------------------------
+// A pixel star: o is its outline, f its fill.
+const STAR = ["......o......", ".....ofo.....", ".....ofo.....", "....offfo....", "ooooofffooooo", "offfffffffffo",
+  ".offfffffffo.", "..offfffffo..", "...offfffo...", "...offfffo...", "..offfofffo..", "..offo.offo..", ".offo...offo.", ".ooo.....ooo."];
+function starSvg() {
+  const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", `0 0 ${STAR[0].length} ${STAR.length}`);
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  svg.setAttribute("shape-rendering", "crispEdges");
+  const d = { o: "", f: "" };
+  STAR.forEach((row, y) => { for (let x = 0; x < row.length;) { let w = 1; while (row[x + w] === row[x]) w++; if (d[row[x]] != null) d[row[x]] += `M${x} ${y}h${w}v1h-${w}z`; x += w; } });
+  for (const [k, cls] of [["f", "sf"], ["o", "so"]]) { const p = document.createElementNS(ns, "path"); p.setAttribute("d", d[k]); p.setAttribute("class", cls); svg.append(p); }
+  return svg;
+}
+const pop = (node) => { if (!reduce && node.animate) node.animate([{ transform: "scale(0.35)" }, { transform: "scale(1.15)" }, { transform: "scale(1)" }], { duration: 260, easing: "ease-out" }); };
+
+document.querySelectorAll("[data-fill]").forEach((n) => {
+  const v = { stars1: LEVELS[1].stars, stars2: LEVELS[2].stars }[n.dataset.fill];
+  n.textContent = v ? listText(v.map(money)) : { step: String(step), max: String(farm.maxAcresPerCrop), acres: String(farm.acres), cash: money(farm.cash) }[n.dataset.fill];
+});
+
+const starEls = [0, 1, 2].map(() => el("span", { class: "star" }, starSvg(), el("span", { class: "st" })));
+$("stars").append(...starEls);
+
+// Crop rows: a name, minus and plus, the acres, and what that many acres grows against what her market buys.
+const rows = crops.map((c, i) => {
+  const name = c.name.toLowerCase();
+  const minus = el("button", { type: "button", class: "step minus", "aria-label": `One less ${step} acre of ${name}`, "aria-describedby": `val-${c.id} line-${c.id}` }, "−");
+  const plus = el("button", { type: "button", class: "step plus", "aria-label": `One more ${step} acre of ${name}`, "aria-describedby": `val-${c.id} line-${c.id}` }, "+");
+  minus.addEventListener("click", () => change(i, -1));
+  plus.addEventListener("click", () => change(i, +1));
+  const n = el("span", { class: "n" }), u = el("span", { class: "u" });
+  const line = el("p", { class: "cline", id: `line-${c.id}` });
+  const li = el("li", { class: "crow" },
+    el("div", { class: "ctop" },
+      el("span", { class: `sw c-${c.id}`, "aria-hidden": "true", text: c.letter }),
+      el("span", { class: "cname", id: `name-${c.id}`, text: c.name }),
+      el("div", { class: "stepper", role: "group", "aria-labelledby": `name-${c.id}` }, minus, el("span", { class: "val", id: `val-${c.id}` }, n, u), plus)),
+    line);
+  $("crops").append(li);
+  return { minus, plus, n, u, line };
+});
+
+// The field: one plot per step, a row to the acre.
+const perRow = Math.round(1 / step), TOTAL = perRow * Math.round(farm.acres);
+$("field").style.gridTemplateColumns = `repeat(${perRow}, minmax(0, 1fr))`;
+const cells = Array.from({ length: TOTAL }, () => $("field").appendChild(el("span", { class: "plot empty" })));
+const shown = new Array(TOTAL).fill(-1);
+
+function makeBar(box) { box.append(el("span", { class: "track" }), el("span", { class: "fill" }), el("span", { class: "over" }), el("span", { class: "limit" })); return box; }
+function setBar(box, used, limit) {
+  const f = limit > 0 ? used / limit : 0;
+  box.querySelector(".fill").style.width = `${Math.min(1, f) * 80}%`;
+  // Past the line, at least 6px, so a plan 2 hours over still shows past it.
+  const over = Math.max(0, Math.min(0.25, f - 1)) * 80;
+  box.querySelector(".over").style.width = f > 1 + 1e-9 ? `max(6px, ${over}%)` : "0";
+}
+makeBar($("land-bar")); makeBar($("cash-bar"));
+const hourRows = months.map((m) => {
+  const hnum = el("span", { class: "hnum" }), otag = el("span", { class: "otag" }), bar = makeBar(el("span", { class: "mbar", "aria-hidden": "true" }));
+  const li = el("li", { class: "hrow" },
+    el("span", { class: "hm" }, el("span", { "aria-hidden": "true", text: m }), el("span", { class: "visually-hidden", text: monthName(m) })),
+    bar, el("span", { class: "ht" }, hnum, el("span", { class: "visually-hidden", text: " field hours" }), otag));
+  $("hours").append(li);
+  return { li, hnum, otag, bar };
+});
+
+// ---- Drawing the state --------------------------------------------------------------------------------------------
+let timer = null;
+function render() {
+  const L = LEVELS[S.level], second = L.second, res = planResult(S.steps, second), stars = starsFor(res, L);
+  const empty = S.steps.every((k) => k === 0);
+
+  // The level number in Inter above the title: Pixelify's digits are easy to misread.
+  $("level-h").replaceChildren(el("span", { class: "kicker", text: `Level ${L.n} of ${LEVEL_COUNT}` }), el("span", { class: "visually-hidden", text: ": " }), L.title);
+  $("level-p").textContent = levelText(L);
+  $("note").textContent = S.note;
+  $("note").hidden = !S.note;
+
+  crops.forEach((c, i) => {
+    const k = S.steps[i], r = res.per[i], row = rows[i];
+    row.n.textContent = String(r2(k * step));
+    row.u.textContent = k === 0 ? "acres" : "acre";
+    row.minus.setAttribute("aria-disabled", String(k === 0));
+    row.plus.setAttribute("aria-disabled", String(k === maxSteps));
+    const n = F.sets[SET].crops[c.id];
+    const market = r.limit == null ? "" : ` · ${buys(second)} ${num(r.limit)} ${c.units}`;
+    row.line.replaceChildren(k === 0 ? `${num(n.yield)} ${c.units} an acre${market}` : `grows ${num(r.typical.grown)} ${c.units}${market}`);
+    if (k > 0 && isFull(r)) row.line.append(" ", el("span", { class: "full", text: "market full" }));
+  });
+
+  // Score
+  $("kept").textContent = money(res.kept);
+  starEls.forEach((s, j) => {
+    const on = j < stars;
+    if (on && !s.classList.contains("on")) pop(s.firstChild);
+    s.classList.toggle("on", on);
+    s.lastChild.textContent = money(L.stars[j]);
+  });
+  $("stars").setAttribute("aria-label", `${stars} of 3 stars. Stars at ${listText(L.stars.map(money))}.`);
+  const fit = $("fit");
+  fit.textContent = empty ? "No plan yet" : fitText(res);
+  fit.className = "fit " + (empty ? "none" : res.fits ? "ok" : "bad");
+  $("hint").textContent = empty ? "Press + next to a crop to plant it." : !res.fits ? "A plan that doesn't fit earns no stars."
+    : stars === 3 ? "The best plan there is." : `Next star at ${money(L.stars[stars])}.`;
+
+  // Field
+  const plots = [];
+  S.steps.forEach((k, i) => { for (let j = 0; j < k; j++) plots.push(i); });
+  cells.forEach((cell, n) => {
+    const ci = n < plots.length ? plots[n] : -1;
+    if (ci === shown[n]) return;
+    shown[n] = ci;
+    cell.className = "plot " + (ci < 0 ? "empty" : "c-" + crops[ci].id);
+    cell.textContent = ci < 0 ? "" : crops[ci].letter;
+    if (ci >= 0) pop(cell);
+  });
+  const parts = crops.map((c, i) => (S.steps[i] ? `${c.name.toLowerCase()} ${acres(S.steps[i] * step)}` : null)).filter(Boolean);
+  const unplanted = farm.acres - res.land;
+  $("field").setAttribute("aria-label", `Her field, ${farm.acres} acres in plots of ${step} acre: ` + (parts.length ? listText(parts) : "nothing planted") +
+    (parts.length && unplanted > 1e-9 ? `; ${acres(unplanted)} not planted` : "") + (res.landOver ? `; the plan needs ${acres(-unplanted)} more than her land` : "") + ".");
+  $("field-cap").replaceChildren(`Each square is ${step} acre, so each row of ${perRow} is an acre.`);
+  if (res.landOver) $("field-cap").append(" ", el("span", { class: "otag", text: `This plan needs ${acres(-unplanted)} more than her ${farm.acres} acres, so not all of it fits here.` }));
+
+  // Meters
+  $("land-t").replaceChildren(`${r2(res.land)} of ${farm.acres} acres`);
+  if (res.landOver) $("land-t").append(" ", el("span", { class: "otag", text: `over by ${acres(res.land - farm.acres)}` }));
+  setBar($("land-bar"), res.land, farm.acres);
+  $("cash-t").replaceChildren(`${money(res.cost)} of ${money(farm.cash)}`);
+  if (res.cashOver) $("cash-t").append(" ", el("span", { class: "otag", text: `over by ${money(res.cost - farm.cash)}` }));
+  setBar($("cash-bar"), res.cost, farm.cash);
+  hourRows.forEach((h, m) => {
+    const need = res.hours[m], have = res.have[m], over = need > have + 1e-9;
+    h.hnum.textContent = `${needText(need, have)} of ${num(have)}`;
+    h.otag.textContent = over ? `over by ${hoursWord(need - have)}` : "";
+    h.li.classList.toggle("is-over", over);
+    setBar(h.bar, need, have);
+  });
+
+  // Three stars: the level is done. Moving off the best plan puts the panel away again.
+  const was = S.stars;
+  S.stars = stars;
+  if (stars === 3) { S.solved[S.level] = true; if (was !== 3) donePanel(res); }
+  else if ($("panel").dataset.kind === "done") hidePanel();
+  $("next-btn").hidden = !(S.level === 1 && S.solved[1] && $("panel").hidden);
+
+  // Screen readers hear the score once the buttons settle, not on every press.
+  const lead = S.lead ? S.lead + " " : "";
+  const crop = S.last == null ? "" : cropSay(S.last, res) + " ";
+  const starWords = stars === 0 ? "No stars." : stars === 3 ? "3 stars: the best plan there is." : `${stars} star${stars > 1 ? "s" : ""}.`;
+  const text = `${lead}${crop}${money(res.kept)} left after crop costs. ${starWords} ${empty ? "No plan yet." : fitText(res) + "."}`;
+  S.lead = "";
+  clearTimeout(timer);
+  timer = setTimeout(() => say(text), 650);
+}
+
+function cropSay(i, res) {
+  const c = crops[i], k = S.steps[i], r = res.per[i];
+  if (!k) return `${c.name}: none.`;
+  return `${c.name}: ${acres(k * step)}, grows ${num(r.typical.grown)} ${c.units}${isFull(r) ? ", market full" : ""}.`;
+}
+
+function levelText(L) {
+  if (!L.second) return "She sells at one weekly market.";
+  const sm = farm.secondMarket, lost = months.map((m, j) => ({ m, h: sm.hoursLost[j] })).filter((x) => x.h > 0);
+  const same = lost.every((x) => x.h === lost[0].h);
+  const when = lost.length ? ` from ${monthName(lost[0].m)} to ${monthName(lost[lost.length - 1].m)}` : "";
+  return `A second market day brings more customers: her two markets buy ${Math.round((sm.demand - 1) * 100)}% more of each crop. ` +
+    `It costs her ${same && lost.length ? `${lost[0].h} field hours a month` : "field hours"}${when}.`;
+}
+
+// ---- Panels -------------------------------------------------------------------------------------------------------
+function showPanel(kind, ...kids) { const p = $("panel"); p.dataset.kind = kind; p.className = "panel " + kind; p.hidden = false; p.replaceChildren(...kids); }
+function hidePanel() { const p = $("panel"); p.hidden = true; p.dataset.kind = ""; p.replaceChildren(); }
+function focusPanel() {
+  const p = $("panel");
+  p.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+  const f = p.querySelector("button, a");
+  if (f) f.focus({ preventScroll: true });
+}
+
+function introPanel() {
+  showPanel("intro",
+    el("h2", { text: "Find her best plan" }),
+    el("p", { text: `She farms ${farm.acres} acres in Kent County, works alone, sells at one weekly market, and has ${money(farm.cash)} for crop costs.` }),
+    el("p", { text: `Plant ${WORDS[crops.length] || crops.length} crops, ${step} acre at a time. Find the plan that leaves her the most after crop costs and still fits her land, her money and her field hours each month.` }),
+    el("p", { text: "The numbers are her own records, from part 4 of the guide." }),
+    el("div", { class: "actions" }, button("Start level 1", () => start("Level 1: one market day."))),
+    el("p", { class: "small", text: "The farm is made up for teaching. Its records also drive the planner in part 4." }));
+}
+
+function donePanel(res) {
+  const L = LEVELS[S.level];
+  const kids = [
+    el("h2", { text: "Three stars" }),
+    el("div", { class: "bigstars" }, starSvg(), starSvg(), starSvg()),
+    el("p", { class: "amount", text: `${money(res.kept)} left after crop costs` }),
+    el("p", { text: `That's the best plan there is. The planner's button checks all ${num(PLANS)} plans and finds the same one.` }),
+    el("p", { text: `Your plan: ${planWords(S.steps)}. It uses ${r2(res.land)} of her ${farm.acres} acres.` }),
+  ];
+  const guide = el("a", { class: "btn quiet", href: "../index.html#sec-plan", text: "Open the planner in the guide" });
+  if (!L.second) {
+    const s3 = toSteps(F.plans.season3), season3 = F.seasons.find((s) => s.season === 3);
+    if (season3 && S.steps.reduce((d, k, i) => d + Math.abs(k - s3[i]), 0) * step <= 0.15 + 1e-9)
+      kids.push(el("p", { text: `It's almost what she planted in season 3, which left ${money(season3.kept)}. Her records had already moved her most of the way.` }));
+    // Does each crop stop where her market fills up, or one step short of it? Checked, not assumed.
+    const atMarket = S.steps.every((k, i) => {
+      if (!k) return true;
+      const full = (kk) => kk >= 0 && kk <= maxSteps && isFull(cropResult(i, kk, false));
+      return (full(k) && !full(k - 1)) || (!full(k) && full(k + 1));
+    });
+    kids.push(el("div", { class: "take" }, el("small", { text: "What it shows" }),
+      "Her market, not her land, is the limit." + (atMarket ? " Each crop stops where her market fills up, or just short of it. More acres would only add cost." : "")));
+    kids.push(el("div", { class: "actions" }, button("Next level: a second market day", nextLevel), guide));
+  } else {
+    const one = LEVELS[1], name = (i) => crops[i].name.toLowerCase();
+    const dropped = [], shrank = [], grew = [];
+    S.steps.forEach((k, i) => {
+      if (k === 0 && one.best[i] > 0) dropped.push(name(i));
+      else if (k < one.best[i]) shrank.push(name(i));
+      else if (k > one.best[i]) grew.push(name(i));
+    });
+    const changes = [];
+    if (dropped.length) changes.push(`${listText(dropped)} ${dropped.length > 1 ? "drop" : "drops"} out`);
+    if (shrank.length) changes.push(`${listText(shrank)} ${shrank.length > 1 ? "shrink" : "shrinks"}`);
+    if (grew.length) changes.push(`${listText(grew)} ${grew.length > 1 ? "grow" : "grows"}`);
+    kids.push(el("p", { text: `That's ${money(Math.round(res.kept) - Math.round(one.bestKept))} more than the best plan with one market day.` +
+      (changes.length ? ` Compared with level 1: ${changes.join("; ")}.` : "") }));
+    const full = months.filter((_, m) => res.have[m] - res.hours[m] < 5).map(monthName);
+    kids.push(el("div", { class: "take" }, el("small", { text: "What it shows" }),
+      full.length ? `${listText(full)} ${full.length > 1 ? "are" : "is"} full, so her hours are the limit now.` : "More customers let every crop grow."));
+    kids.push(el("div", { class: "actions" }, button("Play again", () => start("Back to level 1. The field is empty.")), guide));
+  }
+  showPanel("done", ...kids);
+  focusPanel();
+}
+
+// ---- Actions ------------------------------------------------------------------------------------------------------
+function change(i, dir) {
+  const k = S.steps[i] + dir;
+  if (k < 0 || k > maxSteps) return;
+  S.steps[i] = k; S.last = i; S.note = "";
+  render();
+}
+function start(lead) {
+  S.mode = "play"; S.level = 1; S.steps = zeros(); S.solved = { 1: false, 2: false }; S.stars = 0; S.last = null; S.note = "";
+  S.lead = lead || "";
+  hidePanel();
+  $("game").hidden = false;
+  render();
+  rows[0].plus.focus();
+}
+function nextLevel() {
+  S.level = 2; S.last = null; S.stars = 0;
+  hidePanel();
+  S.note = `Your level 1 plan is on the field. With two market days it leaves ${money(planResult(S.steps, true).kept)}.`;
+  S.lead = "Level 2: a second market day.";
+  render();
+  $("level-h").focus();
+}
+function clearPlan() { S.steps = zeros(); S.last = null; S.note = ""; S.lead = "The field is empty."; render(); }
+function season1() {
+  S.steps = toSteps(F.plans.season1); S.last = null;
+  S.note = "This is her season-1 plan. She made it from published budgets, before she had records of her own.";
+  S.lead = "Her season-1 plan.";
+  render();
+}
+$("season1-btn").addEventListener("click", season1);
+$("clear-btn").addEventListener("click", clearPlan);
+$("restart-btn").addEventListener("click", () => start("Back to level 1. The field is empty."));
+$("next-btn").addEventListener("click", nextLevel);
+
+// For testing in a headless browser: AcrePacker.start(), .press("kale", 1), .setPlan({kale: 0.15}),
+// .result(plan, second) for any plan, .score() for the plan on the field.
+const toAcres = (steps) => Object.fromEntries(crops.map((c, i) => [c.id, r2(steps[i] * step)]));
+function summary(res, L) {
+  return { kept: res.kept, money: money(res.kept), fits: res.fits, fitText: fitText(res), land: res.land, cost: res.cost,
+    hours: res.hours, have: res.have, over: res.over.map((o) => ({ month: o.name, need: o.need, have: o.have })), stars: L ? starsFor(res, L) : null };
+}
+window.AcrePacker = {
+  S, LEVELS, PLANS, start, nextLevel, clear: clearPlan, season1,
+  press(id, dir) { change(crops.findIndex((c) => c.id === id), dir); },
+  setPlan(plan) { S.steps = toSteps(plan); S.last = null; S.note = ""; render(); },
+  result(plan, second) { return summary(planResult(toSteps(plan), !!second)); },
+  best(second) { const L = LEVELS[second ? 2 : 1]; return { plan: toAcres(L.best), kept: L.bestKept, money: money(L.bestKept) }; },
+  score() { const L = LEVELS[S.level]; return { level: S.level, plan: toAcres(S.steps), ...summary(planResult(S.steps, L.second), L) }; },
+};
+
+introPanel();
+})();
+</script>
+</body>
+</html>

@@ -11,7 +11,7 @@ include-after-body:
 
 [{{< var event.name >}} · {{< var event.date >}} · {{< var event.time >}}, {{< var event.format >}}]{.small-muted}
 
-::: {.callout-important}
+::: {.callout-important collapse="false"}
 ## How to use this guide
 
 This page holds the data hour of the workshop: every prompt, what to look for in the answer, and where to check it.
@@ -70,9 +70,11 @@ to know whose farm it is. Ask what level of data the records are before you past
 | The State of Delaware | The state's AI policy keeps state data out of public AI tools. |
 | Delaware State University | Ask DSU's IT office which tools are approved, and for what data. |
 
-## Before we start {#setup .unnumbered}
+::: {#setup}
+::: {.callout-important collapse="true"}
+## Before we start: five minutes of setup
 
-This takes about five minutes. Do it before the session if you can.
+Do this before the session if you can.
 
 1. **Open this page** in your web browser, and keep it open.
 2. **Open your AI tool in a second tab, and sign in.** Use the one your institution approves, with your work account.
@@ -91,6 +93,8 @@ This takes about five minutes. Do it before the session if you can.
    work in half a screen.
 
 During the session, start a **new chat** for each part, so one answer doesn't steer the next.
+:::
+:::
 
 ::: {.callout-warning}
 ## Gotcha: the tool won't open
@@ -289,7 +293,7 @@ Frost dates also move. A 2022 UD article found that Delaware's frost-free season
 average, the last spring frost now comes {{< var garden.shift >}} earlier. So check the date, the town and the years
 behind any frost date, whoever gives it to you.
 
-::: {.callout-tip}
+::: {.callout-tip collapse="true"}
 ## Extra: for Master Gardener programs
 
 A one-line garden log (what went in, when, the first harvest, the first frost) is the gardener's version of a farm
@@ -524,7 +528,7 @@ $13,460 and flags August. The planner says the same. We haven't changed a line o
 {{< include _vid-calculator.md >}}
 :::
 
-::: {.callout-tip}
+::: {.callout-tip collapse="true"}
 ## Extra: when the tool takes steps on its own
 
 Some answers come from the tool doing something, not just writing. In our runs, all four tools searched the web to
@@ -587,7 +591,9 @@ names taken out.
 
 # Reference {#reference .unnumbered}
 
-## Sources {#sources .unnumbered}
+::: {#sources}
+::: {.callout-note collapse="true" icon=false}
+## Sources
 
 **University of Delaware Cooperative Extension**
 
@@ -619,8 +625,12 @@ names taken out.
 
 - Northeast SARE, [Farm Business Management](https://northeast.sare.org/sare-category/farm-business-management)
   and [The Basics of Farm Business Planning](https://www.sare.org/resources/the-basics-of-farm-business-planning/)
+:::
+:::
 
-## The made-up farm's numbers {#sources-farm .unnumbered}
+::: {#sources-farm}
+::: {.callout-note collapse="true" icon=false}
+## The made-up farm's numbers
 
 The farm and its records are made up for teaching. The numbers are in the range of these sources:
 
@@ -638,6 +648,8 @@ The farm and its records are made up for teaching. The numbers are in the range 
 - **Our estimates:** hours by month, and what the dry summer did.
 - **Using records:** UD fact sheet FM-242, *Creating and Using Enterprise Budgets*: “Published budgets are only a
   general guideline. Producers should develop budgets based on their own specific situation.”
+:::
+:::
 
 The planner runs in your browser and sends nothing anywhere. The prompts are different: what you paste into an AI
 tool leaves your computer.

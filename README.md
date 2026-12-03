@@ -24,10 +24,11 @@ coding needed, and any AI chat tool works.
 | Path | What it is |
 | --- | --- |
 | `site/index.qmd` | The guide: the whole hour on one page, with the planner as part 4 |
+| `site/map.qmd`, `site/map/` | The map: the hour on one narrow screen, to share on Zoom beside an AI chat |
 | `site/planner/` | The planner: plain JavaScript, no libraries, reading the farm from `farm-data.js` |
 | `site/downloads/` | Her three seasons of records, as CSV and XLSX |
 | `site/examples/calculator-claude.html` | The calculator Claude built from the part 4.3 prompt in a rehearsal, unchanged |
-| `site/video/` | The part 4.3 video, recorded from the real pages by `tools/record-calculator.mjs` |
+| `site/video/` | A video for each part: the guide's prompt in a real AI tool (`tools/record-ai.mjs`), and the 4.3 calculator (`tools/record-calculator.mjs`) |
 | `tools/make_data.py` | Every number about the farm, with its sources. Writes the planner's data, the downloads and the page's variables |
 | `tools/make_figures.py` | Draws the page's figures from those numbers |
 

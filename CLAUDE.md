@@ -30,7 +30,10 @@ Delaware and the Delaware Department of Agriculture.
   records make them hers. Budget numbers use UD's budgets where UD has one.
 - **One page** (decided 2026-12-02, after comparing both versions in `build/compare/`): the planner is part 4 of the
   guide, not a page of its own. Its three parts are sections 4.1 to 4.3; the interactive part widens into the empty
-  left margin, and each part's layout follows its own width (container queries), so it stacks beside Zoom.
+  left margin, and each part's layout follows its own width (container queries), so it stacks beside Zoom. What's
+  needed only before or after the session folds: Before we start, the Extra boxes and the Reference lists (2026-12-02).
+  A second page, the map (`map.html`), is only for screen sharing: the hour's steps in big type, in a narrow window
+  beside the presenter's AI chat.
   1. *What her records said:* season 1 to 3, left after crop costs $9,065 to $17,673, July field hours 174 to 97, not
      sold at market 46% to 19%, on fewer acres. Her tomato rows turned into the planner's numbers (a drawing), and a
      per-crop table of harvested against sold.
@@ -60,6 +63,7 @@ Delaware and the Delaware Department of Agriculture.
 | Path | Contents |
 | --- | --- |
 | `site/index.qmd` | The whole site, one page: Welcome (the farm map, what you can paste, by employer), 1 Budget a crop (CRAFT prompt, checked against UD's 2026 small-scale tomato budget and its waterfall), 2 Plan a garden (frost date against UD's fact sheet), 3 From notes to records (a made-up voice note, then a rules follow-up), 4 What records do in the long run (4.1 to 4.3 are the planner; 4.4 NAP and WFRP), 5 Wrapping up (three habits, teach it yourself), Reference (with the made-up farm's sources) |
+| `site/map.qmd`, `site/map/` | The map: the hour on one narrow screen, to share on Zoom beside an AI chat. One part at a time under a row of stops; the presenter moves it (a click, the arrow keys, a clicker's Page Up and Page Down), never a clock. Its numbers are `{{< var >}}`s. Its Copy buttons read the guide's prompts from `index.html` at runtime, by section id and order in the section (`data-prompt`, `data-n`); if that read fails they link to the guide |
 | `site/planner/planner.js`, `planner.css` | The planner in part 4: the records cards and table, the four steps, the sliders, the field view, the hours chart, the three prompts. It finds its parts anywhere on the page by their `pl-` ids |
 | `site/planner/farm-data.js` | Generated: the farm, the crops (with their letters), and the two sets of numbers |
 | `site/downloads/farm-records.{csv,xlsx}` | Generated: one row per crop per season |
@@ -71,7 +75,7 @@ Delaware and the Delaware Department of Agriculture.
 | `site/video/{budget,garden,notes}.mp4`, `site/_vid-*.md` | Each part's "watch it" video in its "What we got" box: the guide's prompt run in a real AI tool, free and signed out, then the guide's checks over the answer. `tools/record-ai.mjs tools/videos/<name>.json` records one and writes its transcript; the config holds the tool, the prompts' anchors, the captions and the patterns that find each check's passage |
 | `site/video/calculator.mp4`, `site/_vid-calculator.md` | The 4.3 video, its poster, and its transcript, all written by `tools/record-calculator.mjs` from the real pages; the numbers its captions state are in `tools/calculator-video.json` |
 | `site/theme/site.scss` | The theme. `$crop-colors` holds the six crop colors once, as CSS variables the planner also reads |
-| `site/theme/callouts.html` | Gives Quarto's collapsible boxes button semantics and keyboard access, and names the navbar landmark |
+| `site/theme/callouts.html` | Gives Quarto's collapsible boxes button semantics and keyboard access, opens a folded box when a link points at it (`#setup`, `#sources`), and names the navbar landmark |
 
 ## Commands
 
@@ -99,6 +103,9 @@ node tools/record-ai.mjs tools/videos/garden.json   # re-record a part's video (
   planner's field all read those two, so they can't drift apart. Run the dataviz validator again before changing a
   color.
 - **The planner holds no farm numbers;** it reads `window.FARM`.
+- **The map follows the guide.** A Copy button finds its prompt by the section's id and the prompt's place in that
+  section. After adding, moving or removing a prompt in `index.qmd`, check that each of the map's buttons copies the
+  right prompt.
 - **A prompt goes on a page only after it has run** in at least Claude, Gemini and Copilot. Record runs in
   `instructor/dry-run.md`.
 - **The 4.3 video records the real pages,** so re-record it after changing the planner, the 4.3 prompt or the calculator.

@@ -8,6 +8,18 @@ document.querySelectorAll('.callout-header[data-bs-toggle="collapse"]').forEach(
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.click(); }
   });
 });
+// A link to a folded box (#setup, #sources, #sources-farm: a div whose first child is the box) opens the box.
+function openFoldedTarget() {
+  var id = decodeURIComponent(location.hash.slice(1));
+  var el = id && document.getElementById(id);
+  if (!el) return;
+  var box = el.classList.contains('callout') ? el
+    : (el.tagName === 'DIV' && el.firstElementChild && el.firstElementChild.classList.contains('callout') ? el.firstElementChild : null);
+  var h = box && box.querySelector('.callout-header[data-bs-toggle="collapse"]');
+  if (h && h.getAttribute('aria-expanded') === 'false') h.click();
+}
+window.addEventListener('hashchange', openFoldedTarget);
+openFoldedTarget();
 // The site navbar is a landmark that axe wants named.
 document.querySelectorAll('nav.navbar').forEach(function (n) { if (!n.getAttribute('aria-label')) n.setAttribute('aria-label', 'Site'); });
 </script>

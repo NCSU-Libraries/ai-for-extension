@@ -1,0 +1,158 @@
+---
+title: "Data hour map"
+description: "The data hour of AI 101 for Extension on one narrow screen, for sharing beside an AI chat: where we are, what to paste, and what to check."
+toc: false
+number-sections: false
+page-layout: full
+title-block-style: none
+css: map/map.css
+include-after-body:
+  text: |
+    <script src="map/map.js"></script>
+---
+
+::: {.map}
+
+```{=html}
+<header class="map-head">
+  <h1 class="map-kicker">Working with Farm Data</h1>
+  <p class="map-url">The guide: <a href="index.html">ncsu-libraries.github.io/ai-for-extension</a></p>
+</header>
+<nav class="map-stops" id="map-stops" aria-label="The hour, part by part"></nav>
+```
+
+::: {#start .map-part data-short="" data-icon="bi-flag" data-label="Welcome"}
+
+```{=html}
+<div class="map-top"><h2 class="map-name">Welcome</h2><i class="bi bi-people" aria-hidden="true"></i></div>
+```
+
+[“You tell me to collect data, but how is it helping me in the long run?”]{.map-question}
+
+1. **One farmer, and she's made up:** {{< var farm.acres >}} acres in Kent County, sandy loam, a drip line on about an
+   acre, one weekly market, {{< var farm.cash >}} to start, and she works alone. Her records are safe to paste into any
+   tool.
+2. **Open the guide,** and your AI tool in a second tab. Put Zoom and your browser side by side.
+3. **A real farmer's records are different.** Use your approved tool and your work account, and take the names out.
+
+[Three parts you try with your own AI tool, and one we show.]{.map-take data-label="The hour"}
+
+:::
+
+::: {#part-1 .map-part data-short="1" data-label="Budget"}
+
+```{=html}
+<div class="map-top"><span class="map-badge">1</span><h2 class="map-name">Budget a crop</h2><span class="map-mode is-try">you try it</span><i class="bi bi-calculator" aria-hidden="true"></i></div>
+```
+
+[Can an AI tool draft a crop budget you can trust?]{.map-question}
+
+1. **New chat. Send the budget prompt:** {{< var ud-tomato.area >}} of tomatoes, with a source for every number.
+   <button type="button" class="map-copy" data-prompt="sec-budget-ask" data-n="0">Copy the prompt</button>
+2. **Compare it with UD's budget for the same plot.**
+   [{{< var ud-tomato.plants >}} plants · {{< var ud-tomato.marketed-lb >}} lb sold · {{< var ud-tomato.income >}} in ·
+   {{< var ud-tomato.total >}} out · **{{< var ud-tomato.left >}} left**, with her {{< var ud-tomato.hours >}} hours
+   counted at \$0 · break-even **{{< var ud-tomato.breakeven >}}** a pound]{.map-ref}
+3. **Ask three questions.** Where did each number come from? What's missing: her labor, the tiller and land, the share
+   that won't sell? At what price does she break even?
+4. **Ask about her labor.** UD counts {{< var ud-tomato.hours >}} hours.
+   <button type="button" class="map-copy" data-prompt="sec-budget-check" data-n="0">Copy the follow-up</button>
+5. **Ask which numbers to check first.**
+   <button type="button" class="map-copy" data-prompt="sec-budget-check" data-n="1">Copy the follow-up</button>
+6. **Deep research finds published budgets** (1.3, run the day before). Open two links, check the year, and look for
+   UD's. <button type="button" class="map-copy" data-prompt="sec-budget-research" data-n="0">Copy the prompt</button>
+
+[Every difference is an assumption you can name.]{.map-take data-label="The check"}
+
+:::
+
+::: {#part-2 .map-part data-short="2" data-label="Garden"}
+
+```{=html}
+<div class="map-top"><span class="map-badge">2</span><h2 class="map-name">Plan a garden</h2><span class="map-mode is-try">you try it</span><i class="bi bi-flower1" aria-hidden="true"></i></div>
+```
+
+[Does the AI know Delaware's growing season?]{.map-question}
+
+1. **New chat. Send the garden prompt:** a family's first garden in Dover, 20 by 30 feet.
+   <button type="button" class="map-copy" data-prompt="sec-garden-ask" data-n="0">Copy the prompt</button>
+2. **Which frost date, for which town, from where?**
+   [UD: in Dover, a 1 in 10 chance of a freeze after **{{< var garden.dover >}}** · the Almanac's
+   {{< var garden.almanac >}} is a 3 in 10 date · UD's garden fact sheet: {{< var garden.last-frost >}}, with tender
+   plants out from **{{< var garden.tender >}}**]{.map-ref}
+3. **The layout.** Does it fit in 20 by 30 feet, with room to walk? Do the plant counts match the spacing?
+4. **The season.** Did it plan a second round of lettuce for the fall?
+
+[Check the date, the town and the years behind any frost date.]{.map-take data-label="The check"}
+
+:::
+
+::: {#part-3 .map-part data-short="3" data-label="Notes"}
+
+```{=html}
+<div class="map-top"><span class="map-badge">3</span><h2 class="map-name">From notes to records</h2><span class="map-mode is-try">you try it</span><i class="bi bi-mic" aria-hidden="true"></i></div>
+```
+
+[Can AI make records less of a chore?]{.map-question}
+
+1. **New chat. Send the voice note, all of it.** The rule that matters: use only numbers she said.
+   <button type="button" class="map-copy" data-prompt="sec-notes-ask" data-n="0">Copy the prompt</button>
+2. **Prices she didn't say.** She gave none for corn or squash. Did one appear?
+3. **Her guesses.** How did it write "sold out by eleven" and "maybe thirty-five"?
+4. **Took home.** Did it work it out? With "use only numbers she said", it shouldn't have.
+5. **Units.** She brought crates and sold pounds.
+6. **Everything else.** The market fee, her nine hours and the pantry, kept apart from the crops.
+7. **Add the rules,** so the table comes out the same every time.
+   <button type="button" class="map-copy" data-prompt="sec-notes-ask" data-n="1">Copy the rules</button>
+
+[Use only the numbers she said, then check what the AI added or left out.]{.map-take data-label="The check"}
+
+:::
+
+::: {#part-4 .map-part data-short="4" data-label="Long run"}
+
+```{=html}
+<div class="map-top"><span class="map-badge">4</span><h2 class="map-name">Records in the long run</h2><span class="map-mode">we show it</span><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></div>
+```
+
+[How is collecting data helping her in the long run?]{.map-question}
+
+1. **Three simple records,** for three seasons: a tally at every market, her receipts, and one week of field hours each
+   month.
+2. **What they showed, season 1 to 3.**
+   [Left after crop costs {{< var story.s1-kept >}} → **{{< var story.s3-kept >}}**, on fewer acres · July field
+   hours {{< var story.s1-july >}} → {{< var story.s3-july >}} · not sold at market {{< var story.s1-not-sold >}} →
+   {{< var story.s3-not-sold >}}]{.map-ref}
+3. **Her first plan, on published budgets:** {{< var story.s1-promised >}}, if she sold everything.
+4. **The same plan, on her own numbers:** {{< var planner.s1-records >}}.
+5. **The best plan on her numbers:** **{{< var planner.best >}}** on {{< var planner.best-acres >}} of her
+   {{< var farm.acres >}} acres. Her market, not her land, is the limit.
+6. **What would you tell her next?** One answer, a second market day: {{< var planner.second >}}.
+7. **Bring in your AI tool.** The prompts in the guide's part 4.3 carry her numbers. Test what a tool builds with
+   numbers you already know.
+
+[Her records didn't just fix her numbers. They told her what to try next.]{.map-take data-label="The answer"}
+
+:::
+
+::: {#wrap .map-part data-short="" data-icon="bi-check2" data-label="Wrap-up"}
+
+```{=html}
+<div class="map-top"><h2 class="map-name">Three habits to hand a farmer</h2><i class="bi bi-clipboard-check" aria-hidden="true"></i></div>
+```
+
+[Each part works on its own, in 10 to 15 minutes, with farmers, gardeners or colleagues.]{.map-question}
+
+1. **At every market,** write down what you brought, what sold and what came home.
+2. **One week each month,** log your hours by crop. Don't skip July.
+3. **Write down what went wrong:** the weather, a pest, a rained-out market.
+
+[Only the first habit tells her how much her market buys. No budget can.]{.map-take data-label="Take home"}
+
+:::
+
+```{=html}
+<p class="map-hint">Use the arrow keys, or click a stop or a step, to move.</p>
+```
+
+:::

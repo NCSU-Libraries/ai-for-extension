@@ -5,6 +5,7 @@ project:
     - images/
     - downloads/
     - planner/
+    - map/
     - examples/
     - video/
 

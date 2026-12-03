@@ -10,7 +10,7 @@ project:
     - examples/
     - video/
 
-# Published to GitHub Pages by .github/workflows/deploy-pages.yml. The go link isn't chosen yet (see CLAUDE.md).
+# Published to GitHub Pages by .github/workflows/deploy-pages.yml. The go link, go.ncsu.edu/ai-for-extension, redirects to site-url.
 website:
   site-url: "https://ncsu-libraries.github.io/ai-for-extension/"
   repo-url: "https://github.com/NCSU-Libraries/ai-for-extension"

@@ -17,7 +17,7 @@ Attendees budget a crop with an AI tool and check it against UD's published budg
 date, turn a voice note into records, and see what three seasons of records change about her plan for season 4. No
 coding needed, and any AI chat tool works.
 
-**Workshop site:** <https://ncsu-libraries.github.io/ai-for-extension/>
+**Workshop site:** <https://go.ncsu.edu/ai-for-extension> (it redirects to <https://ncsu-libraries.github.io/ai-for-extension/>)
 
 ## What's here
 

@@ -576,7 +576,8 @@ Only the first habit tells her how much her market buys. No budget can.
 
 ## Teach it yourself {#sec-teach}
 
-Each part works on its own, with farmers, gardeners or colleagues.
+Each part works on its own, with farmers, gardeners or colleagues. To send them to this page, use its short link:
+[go.ncsu.edu/ai-for-extension](https://go.ncsu.edu/ai-for-extension).
 
 | Part | Time | You need | Ask at the end |
 | --- | --- | --- | --- |

@@ -17,7 +17,7 @@ include-after-body:
 ```{=html}
 <header class="map-head">
   <h1 class="map-kicker">Working with Farm Data</h1>
-  <p class="map-url">The guide: <a href="index.html">ncsu-libraries.github.io/ai-for-extension</a></p>
+  <p class="map-url">The guide: <a href="index.html">go.ncsu.edu/ai-for-extension</a></p>
 </header>
 <nav class="map-bar" id="map-bar" aria-label="The hour, part by part"></nav>
 <noscript><p>The map needs JavaScript for its prompts. The guide has them all: <a href="index.html">open the guide</a>.</p></noscript>
@@ -34,7 +34,8 @@ include-after-body:
 1. **One farmer, and she's made up:** {{< var farm.acres >}} acres in Kent County, sandy loam, a drip line on about an
    acre, one weekly market, {{< var farm.cash >}} to start, and she works alone. Her records are safe to paste into any
    tool.
-2. **Open the guide,** and your AI tool in a second tab. Put Zoom and your browser side by side.
+2. **Open the guide** at [go.ncsu.edu/ai-for-extension](index.html){.map-go}, and your AI tool in a second tab.
+   Put Zoom and your browser side by side.
 3. **A real farmer's records are different.** Use your approved tool and your work account, and take the names out.
 
 [Three parts you try with your own AI tool, and one we show.]{.map-take data-label="The hour"}
@@ -150,6 +151,8 @@ include-after-body:
 3. **Write down what went wrong:** the weather, a pest, a rained-out market.
 
 [Only the first habit tells her how much her market buys. No budget can.]{.map-take data-label="Take home"}
+
+[Everything stays in the guide: [go.ncsu.edu/ai-for-extension](index.html){.map-go}]{.map-after}
 
 :::
 

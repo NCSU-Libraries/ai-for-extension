@@ -388,6 +388,8 @@ keeps her crop costs under {{< var farm.cash >}} a season. Now she's planning se
 ## What her records said {#sec-records}
 
 ::: {.pl}
+From season 1, her first, to season 3, her last:
+
 ```{=html}
 <div id="pl-rec-cards" class="pl-rec-cards"></div>
 ```

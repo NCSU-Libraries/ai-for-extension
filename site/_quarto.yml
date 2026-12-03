@@ -37,12 +37,16 @@ website:
         text: " "
         aria-label: "Games"
         menu:
+          - text: "Closer Than the Bot"
+            href: play/closer.html
+          - text: "Spot the Assumption"
+            href: play/assumptions.html
+          - text: "Trust or Check"
+            href: play/trust-or-check.html
           - text: "Frost Night"
             href: play/frost-night.html
           - text: "Market Day"
             href: play/market-day.html
-          - text: "Spot the Assumption"
-            href: play/assumptions.html
       - icon: headphones
         href: podcast.qmd
         text: " "

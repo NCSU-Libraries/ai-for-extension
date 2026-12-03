@@ -66,6 +66,8 @@ Delaware and the Delaware Department of Agriculture.
 | `tools/make_data.py` | All the farm's numbers live here, with their sources. Checks the story (season 1 fits on paper, season 3 leaves some of every crop unsold, about $900 a market day...) and stops if a change breaks it. Byte-identical outputs |
 | `tools/quarto.sh`, `check_links.py`, `shoot.mjs` | Copied from `../textiles-seminar` |
 | `tools/make_figures.py` | Draws `site/_fig-budget.md` (each AI tool's budget against UD's), `_fig-frost.md` (the frost-date timeline), `_fig-waterfall.md` (UD's budget, step by step), `_fig-farm.md` (the farm map) and `_fig-records.md` (tomato records to planning numbers) from `_variables.yml` and `farm-data.js`. It recomputes the records drawing's numbers from the rows and stops if they disagree with the planner's |
+| `site/examples/calculator-claude.html` | The calculator Claude (Opus 5.5) built from the 4.3 prompt in the Dec 2 rehearsal (`instructor/rehearsals/`). Claude's output, unchanged: never edit it; rerun the rehearsal instead |
+| `site/video/calculator.mp4`, `site/_vid-calculator.md` | The 4.3 video, its poster, and its transcript, all written by `tools/record-calculator.mjs` from the real pages; the numbers its captions state are in `tools/calculator-video.json` |
 | `site/theme/site.scss` | The theme. `$crop-colors` holds the six crop colors once, as CSS variables the planner also reads |
 | `site/theme/callouts.html` | Gives Quarto's collapsible boxes button semantics and keyboard access, and names the navbar landmark |
 
@@ -77,6 +79,7 @@ uv run --with pyyaml python -I tools/make_figures.py # redraw the five figures (
 tools/quarto.sh render site      # build into site/_site (Docker must be running)
 tools/quarto.sh preview site     # http://localhost:4848
 node tools/shoot.mjs build/shots.json   # screenshots of the planner in four states
+node tools/record-calculator.mjs        # after a render: re-record the 4.3 video, poster and transcript
 ```
 
 ## Keeping things consistent
@@ -95,6 +98,8 @@ node tools/shoot.mjs build/shots.json   # screenshots of the planner in four sta
 - **The planner holds no farm numbers;** it reads `window.FARM`.
 - **A prompt goes on a page only after it has run** in at least Claude, Gemini and Copilot. Record runs in
   `instructor/dry-run.md`.
+- **The 4.3 video records the real pages,** so re-record it after changing the planner, the 4.3 prompt or the calculator.
+  Its captions state the numbers in `tools/calculator-video.json`: check them against the calculator before recording.
 - **Plain voice:** short sentences, no slogans.
 
 ## Gotchas

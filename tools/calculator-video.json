@@ -1,0 +1,32 @@
+{
+ "when": "December 2, 2026",
+ "model": "Claude (Opus 5.5)",
+ "reply": "… her market fills up long before her land does. … The best plan the sliders allow is 0.15 acre of each of those five and 0.45 acre of sweet corn. That leaves $17,724 on 1.2 acres, with $4,350 in crop costs, and every month stays within her hours. … Set that plan on the sliders to check my arithmetic.",
+ "replyNote": "From its reply, cuts marked …. A rehearsal: the model on our Claude account, given this prompt and nothing else (no web, no tools).",
+ "best": {
+  "acres": [
+   0.15,
+   0.45,
+   0.15,
+   0.15,
+   0.15,
+   0.15
+  ],
+  "find": "^\\$17,724$",
+  "caption": "It shows $17,724 left on 1.2 acres: the same as the planner's best plan."
+ },
+ "season1": {
+  "acres": [
+   0.25,
+   0.6,
+   0.2,
+   0.2,
+   0,
+   0.2
+  ],
+  "findTotal": "^\\$13,460$",
+  "captionTotal": "It shows $13,460 left: the planner's number for this plan.",
+  "find": "^Over by 1\\.9$",
+  "caption": "And it flags August: 141.9 field hours against her 140, as the planner does."
+ }
+}

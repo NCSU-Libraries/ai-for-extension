@@ -454,7 +454,7 @@ Every number the planner uses comes from rows like these. Here is how her tomato
     <details class="pl-details">
       <summary>The hours as a table</summary>
       <table id="pl-hours-table" class="table table-sm" data-quarto-disable-processing="true">
-        <thead><tr><th scope="col">Month</th><th scope="col">Plan needs</th><th scope="col">She has</th><th scope="col"></th></tr></thead>
+        <thead><tr><th scope="col">Month</th><th scope="col">Plan needs</th><th scope="col">She has</th><th scope="col">Fits?</th></tr></thead>
         <tbody></tbody>
       </table>
     </details>
@@ -508,6 +508,14 @@ We gave Gemini her records, too. It found that her market, not her yields, limit
 without irrigation lost more in the dry year. (Corn and watermelon did; her sweet potatoes held up as well as her
 drip crops.) It also counted season 2's sweet corn, which sold out, as a measure of her market. A sold-out season
 tells you what she grew, not what her market would buy.
+
+We gave "Ask it to build this calculator", at step 3, to Claude (Opus 5.5), the model on our Claude account, in a
+rehearsal on December 2 with no web or tools. It built a working page in one reply, and worked out the best plan
+without being asked: "That leaves $17,724 on 1.2 acres." Set to that plan,
+[its calculator](examples/calculator-claude.html){target="_blank"} shows $17,724; set to her season-1 plan, it shows
+$13,460 and flags August. The planner says the same. We haven't changed a line of it.
+
+{{< include _vid-calculator.md >}}
 :::
 
 ::: {.callout-tip}

@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next Season Planner</title>
+<style>
+  :root {
+    --bg: #f5f3ec;
+    --panel: #ffffff;
+    --ink: #1e2420;
+    --muted: #56605a;
+    --line: #d8d4c7;
+    --track: #e6e2d6;
+    --accent: #2d6a3e;
+    --fill: #3f7f50;
+    --over: #a3261c;
+    --over-bg: #fcebe8;
+    --focus: #1d4ed8;
+    --shadow: rgba(0, 0, 0, 0.08);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #151a16;
+      --panel: #1e241f;
+      --ink: #edf1ec;
+      --muted: #a7b1a9;
+      --line: #344037;
+      --track: #2c352e;
+      --accent: #86c995;
+      --fill: #6db07e;
+      --over: #ff8f80;
+      --over-bg: #3b201c;
+      --focus: #9bb8ff;
+      --shadow: rgba(0, 0, 0, 0.45);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #151a16;
+    --panel: #1e241f;
+    --ink: #edf1ec;
+    --muted: #a7b1a9;
+    --line: #344037;
+    --track: #2c352e;
+    --accent: #86c995;
+    --fill: #6db07e;
+    --over: #ff8f80;
+    --over-bg: #3b201c;
+    --focus: #9bb8ff;
+    --shadow: rgba(0, 0, 0, 0.45);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding-bottom: 104px;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 32px; }
+  h1 { font-size: 1.85rem; line-height: 1.15; margin: 0 0 8px; letter-spacing: -0.01em; }
+  h2 { font-size: 1.25rem; line-height: 1.2; margin: 0 0 4px; }
+  h3 { font-size: 1.1rem; line-height: 1.25; margin: 20px 0 4px; }
+  p { margin: 0; }
+  .lede { color: var(--muted); max-width: 64ch; }
+  .num { font-variant-numeric: tabular-nums; }
+  .loss { color: var(--over); }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+  .layout { display: grid; gap: 24px; margin-top: 24px; }
+  .hint { color: var(--muted); font-size: 0.95rem; margin-bottom: 12px; }
+
+  /* Crops */
+  .crop {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px 12px;
+    margin-bottom: 12px;
+  }
+  .crop-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .crop-name { display: block; font-size: 1.25rem; font-weight: 700; line-height: 1.2; cursor: pointer; }
+  .crop-tag { display: block; color: var(--muted); font-size: 0.9rem; }
+  .crop-acres { font-size: 1.75rem; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+  .crop-acres small { font-size: 1rem; font-weight: 400; color: var(--muted); }
+  .crop input[type="range"] {
+    display: block; width: 100%; height: 36px; margin: 8px 0 0;
+    accent-color: var(--accent); cursor: pointer;
+  }
+  .scale { display: flex; justify-content: space-between; margin: 0 2px 8px; color: var(--muted); font-size: 0.8rem; }
+  .crop-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 6px 16px; }
+  .crop-math { flex: 1 1 240px; color: var(--muted); font-size: 0.95rem; }
+  .crop-math span { display: block; }
+  .crop-left { font-size: 1.4rem; font-weight: 700; white-space: nowrap; }
+  .crop-left small { font-size: 0.9rem; font-weight: 400; color: var(--muted); }
+
+  /* Results */
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 16px; }
+  .label { color: var(--muted); font-size: 0.95rem; }
+  .hero { padding: 8px 0 16px; border-bottom: 1px solid var(--line); }
+  .hero-num { font-size: 3.1rem; font-weight: 800; line-height: 1.05; margin: 4px 0 6px; letter-spacing: -0.02em; }
+  .hero-sub { color: var(--muted); }
+  .limits { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .limit-num { font-size: 1.6rem; font-weight: 700; line-height: 1.15; margin: 2px 0 8px; }
+  .limit-num .of { font-size: 1rem; font-weight: 400; color: var(--muted); }
+  .limit-note { font-size: 0.95rem; margin-top: 6px; }
+  .limit.is-over .limit-num, .limit.is-over .limit-note { color: var(--over); }
+  .limit.is-over .limit-note { font-weight: 700; }
+
+  .bar { display: block; height: 10px; background: var(--track); border-radius: 5px; overflow: hidden; }
+  .bar.thin { height: 6px; margin-top: 4px; }
+  .bar-fill { display: block; width: 0; height: 100%; background: var(--fill); }
+  .bar-fill.over {
+    background-color: var(--over);
+    background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0 4px, transparent 4px 8px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .bar-fill { transition: width 0.15s ease-out; }
+  }
+
+  table { border-collapse: collapse; width: 100%; }
+  .hours th, .hours td { padding: 8px 6px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  .hours thead th { font-size: 0.85rem; font-weight: 600; color: var(--muted); vertical-align: bottom; }
+  .hours tbody th { font-weight: 600; }
+  .hours .r { text-align: right; }
+  .h-need { font-size: 1.2rem; font-weight: 700; }
+  .h-has { font-size: 1.2rem; }
+  .h-status { font-size: 0.95rem; }
+  .hours tr.is-over { background: var(--over-bg); }
+  .hours tr.is-over th, .hours tr.is-over .h-status { color: var(--over); font-weight: 700; }
+  .m-short { display: none; }
+  .foot { color: var(--muted); font-size: 0.9rem; margin-top: 14px; }
+
+  /* Her numbers */
+  details.numbers { margin-top: 28px; padding: 0 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  details.numbers summary { padding: 14px 0; font-weight: 700; cursor: pointer; }
+  details.numbers[open] { padding-bottom: 8px; }
+  .scroll { overflow-x: auto; margin: 4px 0 16px; }
+  .data caption { padding-bottom: 6px; text-align: left; font-weight: 600; }
+  .data th, .data td { padding: 6px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  .data th:first-child { text-align: left; }
+  .data thead th { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+  .data tfoot th, .data tfoot td { font-weight: 700; border-bottom: 0; }
+
+  /* One-line summary pinned to the bottom on narrow screens */
+  .mini {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px;
+    padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: var(--panel); border-top: 1px solid var(--line);
+    box-shadow: 0 -4px 16px var(--shadow);
+    font-size: 0.95rem;
+  }
+  .mini b { font-size: 1.4rem; }
+  .mini .is-over { color: var(--over); font-weight: 700; }
+
+  @media (max-width: 420px) {
+    .limits { grid-template-columns: 1fr; }
+    .panel { padding: 16px 12px; }
+    .hours th, .hours td { padding: 8px 4px; }
+    .m-long { display: none; }
+    .m-short { display: inline; }
+  }
+  @media (min-width: 900px) {
+    body { padding-bottom: 0; }
+    .layout { grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); align-items: start; }
+    .results { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
+    .mini { display: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Plan next season</h1>
+    <p class="lede">For a farmer with 5 acres in Kent County, Delaware, who works alone and sells at one weekly farmers market. Move a slider to put a crop in the plan. Everything here is for a typical year, and her own labor isn't counted as a cost.</p>
+  </header>
+
+  <div class="layout">
+    <section aria-labelledby="crops-h">
+      <h2 id="crops-h">Acres of each crop</h2>
+      <p class="hint">0 to 1 acre each, in steps of 0.05 acre.</p>
+      <div id="crop-list"></div>
+    </section>
+
+    <section class="results panel" aria-labelledby="results-h">
+      <h2 id="results-h">This plan</h2>
+      <div class="hero">
+        <p class="label">Left after crop costs in a typical year</p>
+        <p class="hero-num num" id="total-left">$0</p>
+        <p class="hero-sub num" id="total-sub"></p>
+      </div>
+      <div class="limits">
+        <div class="limit" id="land-box">
+          <p class="label">Land</p>
+          <p class="limit-num num"><span id="land-used">0.00</span> <span class="of" id="land-of"></span></p>
+          <span class="bar" aria-hidden="true"><span class="bar-fill" id="land-bar"></span></span>
+          <p class="limit-note num" id="land-note"></p>
+        </div>
+        <div class="limit" id="cost-box">
+          <p class="label">Crop costs</p>
+          <p class="limit-num num"><span id="cost-used">$0</span> <span class="of" id="cost-of"></span></p>
+          <span class="bar" aria-hidden="true"><span class="bar-fill" id="cost-bar"></span></span>
+          <p class="limit-note num" id="cost-note"></p>
+        </div>
+      </div>
+      <h3 id="hours-h">Field hours each month</h3>
+      <table class="hours" aria-labelledby="hours-h">
+        <thead>
+          <tr>
+            <th scope="col">Month</th>
+            <th scope="col" class="r">Plan needs</th>
+            <th scope="col" class="r">She has</th>
+            <th scope="col">Spare or over</th>
+          </tr>
+        </thead>
+        <tbody id="hours-body"></tbody>
+      </table>
+      <p class="foot">Each crop sells what it grows, up to what her market buys, at its price, less its crop costs. Her own labor isn't counted; her field hours are only checked against the hours she has. Money is rounded to the dollar, harvests to whole units and hours to a tenth.</p>
+    </section>
+  </div>
+
+  <details class="numbers">
+    <summary>Her numbers, as this calculator uses them</summary>
+    <div class="scroll">
+      <table class="data">
+        <caption>Each crop, typical year</caption>
+        <thead>
+          <tr>
+            <th scope="col">Crop</th>
+            <th scope="col">Harvest an acre</th>
+            <th scope="col">Price</th>
+            <th scope="col">Crop costs an acre</th>
+            <th scope="col">Most her market buys in a season</th>
+          </tr>
+        </thead>
+        <tbody id="t-crops"></tbody>
+      </table>
+    </div>
+    <div class="scroll">
+      <table class="data">
+        <caption>Field hours an acre, by month</caption>
+        <thead><tr id="t-hours-head"></tr></thead>
+        <tbody id="t-hours"></tbody>
+        <tfoot><tr id="t-hours-foot"></tr></tfoot>
+      </table>
+    </div>
+    <p class="hint" id="t-limits"></p>
+  </details>
+</main>
+
+<div class="mini" aria-hidden="true">
+  <span><b class="num" id="mini-left">$0</b> left</span>
+  <span class="num" id="mini-land"></span>
+  <span class="num" id="mini-cost"></span>
+  <span id="mini-hours"></span>
+</div>
+<p class="sr-only" id="status" role="status" aria-live="polite"></p>
+
+<script>
+(() => {
+  'use strict';
+
+  // Her numbers. Harvest, crop costs and field hours are for one acre in a typical year.
+  // Field hours run April to October. "market" is the most her market buys in a season.
+  const CROPS = [
+    { name: 'Tomatoes',       water: 'Drip irrigated', unit: 'lb',      each: 'lb',    harvest: 15600, price: 3.41, cost: 8500, market: 2100, hours: [40, 150, 170, 238, 238, 139, 20] },
+    { name: 'Sweet corn',     water: 'No irrigation',  unit: 'dozen',   each: 'dozen', harvest: 1100,  price: 7.88, cost: 1800, market: 500,  hours: [10, 35, 30, 60, 55, 10, 0] },
+    { name: 'Summer squash',  water: 'Drip irrigated', unit: 'lb',      each: 'lb',    harvest: 11800, price: 1.84, cost: 4000, market: 1400, hours: [0, 50, 127, 140, 127, 60, 0] },
+    { name: 'Kale',           water: 'Drip irrigated', unit: 'bunches', each: 'bunch', harvest: 9000,  price: 3.68, cost: 4300, market: 1100, hours: [80, 90, 43, 13, 43, 90, 83] },
+    { name: 'Sweet potatoes', water: 'No irrigation',  unit: 'lb',      each: 'lb',    harvest: 15430, price: 1.84, cost: 3500, market: 1700, hours: [0, 20, 80, 30, 20, 110, 90] },
+    { name: 'Watermelon',     water: 'No irrigation',  unit: 'melons',  each: 'melon', harvest: 1473,  price: 6.30, cost: 3300, market: 200,  hours: [0, 43, 50, 60, 77, 20, 0] },
+  ];
+  const MONTHS = ['April', 'May', 'June', 'July', 'August', 'September', 'October'];
+  const SHORT = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'];
+  const LIMITS = { acres: 5, costs: 10000, hours: [120, 140, 140, 140, 140, 130, 110] };
+
+  // Sliders move in twentieths of an acre, so the math stays in whole numbers:
+  // n is acres x 20, harvests and hours are kept x 20, and money is kept in
+  // 1/2000ths of a dollar. Numbers are rounded only when they're shown.
+  CROPS.forEach(c => { c.cents = Math.round(c.price * 100); });
+
+  const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+  const MINUS = '−';
+  const $ = id => document.getElementById(id);
+  const money = d => (d < 0 ? MINUS : '') + '$' + whole.format(Math.abs(d));
+  const dollars = u => Math.round(u / 2000);
+  const acres = n => (n / 20).toFixed(2);
+  const amount = x20 => whole.format(Math.round(x20 / 20));
+  const tenths = t => whole.format(Math.floor(t / 10)) + (t % 10 ? '.' + (t % 10) : '');
+  const andList = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+
+  // One card and slider per crop
+  const cards = CROPS.map((c, i) => {
+    const card = document.createElement('div');
+    card.className = 'crop';
+    card.innerHTML = `
+      <div class="crop-head">
+        <div>
+          <label class="crop-name" for="acres-${i}">${c.name}</label>
+          <span class="crop-tag">${c.water}</span>
+        </div>
+        <span class="crop-acres num" aria-hidden="true"><span class="js-acres">0.00</span> <small>acres</small></span>
+      </div>
+      <input type="range" id="acres-${i}" min="0" max="1" step="0.05" value="0" aria-describedby="math-${i} left-${i}">
+      <div class="scale" aria-hidden="true"><span>0</span><span>0.5</span><span>1 acre</span></div>
+      <div class="crop-foot">
+        <p class="crop-math" id="math-${i}"><span class="js-m1"></span><span class="js-m2"></span></p>
+        <p class="crop-left num" id="left-${i}"><small>Left</small> <span class="js-left">$0</span></p>
+      </div>`;
+    $('crop-list').appendChild(card);
+    const slider = card.querySelector('input');
+    slider.addEventListener('input', () => update(true));
+    return {
+      slider,
+      acres: card.querySelector('.js-acres'),
+      m1: card.querySelector('.js-m1'),
+      m2: card.querySelector('.js-m2'),
+      leftBox: card.querySelector('.crop-left'),
+      left: card.querySelector('.js-left'),
+    };
+  });
+
+  // One row per month
+  const rows = MONTHS.map((m, k) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <th scope="row"><span class="m-long">${m}</span><span class="m-short">${SHORT[k]}</span></th>
+      <td class="r num"><span class="h-need js-need">0</span><span class="bar thin" aria-hidden="true"><span class="bar-fill js-fill"></span></span></td>
+      <td class="r num h-has">${whole.format(LIMITS.hours[k])}</td>
+      <td class="h-status js-status"></td>`;
+    $('hours-body').appendChild(tr);
+    return { tr, need: tr.querySelector('.js-need'), fill: tr.querySelector('.js-fill'), status: tr.querySelector('.js-status') };
+  });
+
+  // Her limits and numbers, written out from the same data the math uses
+  $('land-of').textContent = `of ${LIMITS.acres} acres`;
+  $('cost-of').textContent = `of ${money(LIMITS.costs)}`;
+  $('t-crops').innerHTML = CROPS.map(c => `
+    <tr>
+      <th scope="row">${c.name}</th>
+      <td>${whole.format(c.harvest)} ${c.unit}</td>
+      <td>$${c.price.toFixed(2)} a ${c.each}</td>
+      <td>${money(c.cost)}</td>
+      <td>${whole.format(c.market)} ${c.unit}</td>
+    </tr>`).join('');
+  $('t-hours-head').innerHTML = '<th scope="col">Crop</th>' + SHORT.map(m => `<th scope="col">${m}</th>`).join('');
+  $('t-hours').innerHTML = CROPS.map(c =>
+    `<tr><th scope="row">${c.name}</th>${c.hours.map(h => `<td>${h}</td>`).join('')}</tr>`).join('');
+  $('t-hours-foot').innerHTML = '<th scope="row">Hours she has</th>' + LIMITS.hours.map(h => `<td>${h}</td>`).join('');
+  $('t-limits').textContent = `Her other limits: ${LIMITS.acres} acres of land and ${money(LIMITS.costs)} for crop costs.`;
+
+  const el = {
+    total: $('total-left'), sub: $('total-sub'),
+    landUsed: $('land-used'), landBar: $('land-bar'), landNote: $('land-note'), landBox: $('land-box'),
+    costUsed: $('cost-used'), costBar: $('cost-bar'), costNote: $('cost-note'), costBox: $('cost-box'),
+    miniLeft: $('mini-left'), miniLand: $('mini-land'), miniCost: $('mini-cost'), miniHours: $('mini-hours'),
+    status: $('status'),
+  };
+  let timer = 0;
+
+  function setBar(fill, used, limit, over) {
+    fill.style.width = Math.min(used / limit, 1) * 100 + '%';
+    fill.classList.toggle('over', over);
+  }
+
+  function update(announce) {
+    let salesU = 0;
+    let costU = 0;
+    let n20 = 0;
+    const hours20 = LIMITS.hours.map(() => 0);
+
+    CROPS.forEach((c, i) => {
+      const card = cards[i];
+      const n = Math.round(parseFloat(card.slider.value) * 20);
+      const grown20 = c.harvest * n;
+      const market20 = c.market * 20;
+      const sold20 = Math.min(grown20, market20);
+      const cropSalesU = sold20 * c.cents;
+      const cropCostU = c.cost * n * 100;
+
+      salesU += cropSalesU;
+      costU += cropCostU;
+      n20 += n;
+      c.hours.forEach((h, k) => { hours20[k] += h * n; });
+
+      card.acres.textContent = acres(n);
+      card.slider.setAttribute('aria-valuetext', `${acres(n)} acres`);
+
+      if (n === 0) {
+        card.m1.textContent = 'Not in the plan.';
+        card.m2.textContent = `Her market buys up to ${whole.format(c.market)} ${c.unit} a season.`;
+      } else {
+        card.m1.textContent = grown20 > market20
+          ? `Grows ${amount(grown20)} ${c.unit}. Her market buys ${whole.format(c.market)} ${c.unit}, so ${amount(grown20 - market20)} ${c.unit} go unsold.`
+          : `Grows ${amount(grown20)} ${c.unit}. Her market buys the whole harvest.`;
+        card.m2.textContent = `${money(dollars(cropSalesU))} in sales ${MINUS} ${money(dollars(cropCostU))} crop costs`;
+      }
+      const left = dollars(cropSalesU - cropCostU);
+      card.left.textContent = money(left);
+      card.leftBox.classList.toggle('loss', left < 0);
+    });
+
+    // What's left
+    const totalLeft = dollars(salesU - costU);
+    const totalCost = dollars(costU);
+    el.total.textContent = money(totalLeft);
+    el.total.classList.toggle('loss', totalLeft < 0);
+    el.sub.textContent = `${money(dollars(salesU))} in sales ${MINUS} ${money(totalCost)} crop costs`;
+
+    // Land
+    const land20 = LIMITS.acres * 20;
+    const landOver = n20 > land20;
+    el.landUsed.textContent = acres(n20);
+    setBar(el.landBar, n20, land20, landOver);
+    el.landNote.textContent = landOver ? `Over by ${acres(n20 - land20)} acres` : `${acres(land20 - n20)} acres to spare`;
+    el.landBox.classList.toggle('is-over', landOver);
+
+    // Crop costs
+    const costLimitU = LIMITS.costs * 2000;
+    const costOver = costU > costLimitU;
+    el.costUsed.textContent = money(totalCost);
+    setBar(el.costBar, costU, costLimitU, costOver);
+    el.costNote.textContent = costOver ? `Over by ${money(totalCost - LIMITS.costs)}` : `${money(LIMITS.costs - totalCost)} to spare`;
+    el.costBox.classList.toggle('is-over', costOver);
+
+    // Field hours
+    const overMonths = [];
+    rows.forEach((r, k) => {
+      const lim = LIMITS.hours[k];
+      const t = Math.round(hours20[k] / 2); // tenths of an hour
+      const over = hours20[k] > lim * 20;
+      r.need.textContent = tenths(t);
+      setBar(r.fill, hours20[k], lim * 20, over);
+      r.tr.classList.toggle('is-over', over);
+      if (over) {
+        overMonths.push(k);
+        r.status.textContent = `Over by ${tenths(t - lim * 10)}`;
+      } else if (t === lim * 10) {
+        r.status.textContent = 'At her limit';
+      } else {
+        r.status.textContent = `${tenths(lim * 10 - t)} to spare`;
+      }
+    });
+
+    // Pinned summary (narrow screens)
+    el.miniLeft.textContent = money(totalLeft);
+    el.miniLeft.classList.toggle('loss', totalLeft < 0);
+    el.miniLand.textContent = `${acres(n20)} of ${LIMITS.acres} acres${landOver ? ', over' : ''}`;
+    el.miniLand.classList.toggle('is-over', landOver);
+    el.miniCost.textContent = `${money(totalCost)} of ${money(LIMITS.costs)} costs${costOver ? ', over' : ''}`;
+    el.miniCost.classList.toggle('is-over', costOver);
+    el.miniHours.textContent = overMonths.length
+      ? `Hours over in ${overMonths.map(k => SHORT[k]).join(', ')}`
+      : 'Hours fit every month';
+    el.miniHours.classList.toggle('is-over', overMonths.length > 0);
+
+    // Read the result aloud once the sliders settle
+    if (announce) {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        el.status.textContent = [
+          `${money(totalLeft)} left after crop costs.`,
+          `${acres(n20)} of ${LIMITS.acres} acres${landOver ? ', more land than she has' : ''}.`,
+          `${money(totalCost)} of ${money(LIMITS.costs)} in crop costs${costOver ? ', over her budget' : ''}.`,
+          overMonths.length
+            ? `Field hours over in ${andList(overMonths.map(k => MONTHS[k]))}.`
+            : 'Field hours fit every month.',
+        ].join(' ');
+      }, 800);
+    }
+  }
+
+  update(false);
+})();
+</script>
+</body>
+</html>

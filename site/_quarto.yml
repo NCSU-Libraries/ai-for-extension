@@ -5,6 +5,8 @@ project:
     - images/
     - downloads/
     - planner/
+    - examples/
+    - video/
 
 # Repo name and short link are placeholders until Alp picks them (see CLAUDE.md).
 website:

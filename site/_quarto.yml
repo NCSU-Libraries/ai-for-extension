@@ -24,13 +24,14 @@ website:
     logo: images/lib_logo_white.png
     logo-alt: "NC State University Libraries"
     title: false
-    # One link, to the map for screen sharing. The logo goes back to the guide. Never fold the link into a menu
-    # button: the map lives in a narrow window, and attendees keep the guide at half a screen.
+    # One link, a map icon, to the map for screen sharing. The logo goes back to the guide. Never fold the link into a
+    # menu button: the map lives in a narrow window, and attendees keep the guide at half a screen.
     collapse: false
     right:
       - icon: map
         href: map.qmd
-        text: Map
+        text: " "             # without this, Quarto prints the map's title beside the icon
+        aria-label: "Map"
   page-footer:
     left: "NC State University Libraries · [Data Science Services](https://www.lib.ncsu.edu/staff/department/data-science-services)"
     right: "Content [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · Code MIT · The farm is made up for teaching"

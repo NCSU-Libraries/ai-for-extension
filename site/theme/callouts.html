@@ -22,8 +22,11 @@ window.addEventListener('hashchange', openFoldedTarget);
 openFoldedTarget();
 // The site navbar is a landmark that axe wants named.
 document.querySelectorAll('nav.navbar').forEach(function (n) { if (!n.getAttribute('aria-label')) n.setAttribute('aria-label', 'Site'); });
-// Quarto draws a navbar icon as an unnamed image. The link's own word ("Map") names it, so hide the icon.
+// Quarto puts a navbar item's aria-label on its icon, drawn as an image, not on the link. Name the link ("Map")
+// and hide the icon.
 document.querySelectorAll('nav.navbar .nav-link i.bi[role="img"]').forEach(function (i) {
-  i.removeAttribute('role'); i.setAttribute('aria-hidden', 'true');
+  var a = i.closest('a'), name = i.getAttribute('aria-label');
+  if (a && name && !a.getAttribute('aria-label')) a.setAttribute('aria-label', name);
+  i.removeAttribute('role'); i.removeAttribute('aria-label'); i.setAttribute('aria-hidden', 'true');
 });
 </script>

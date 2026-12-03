@@ -8,8 +8,10 @@ project:
     - examples/
     - video/
 
-# Repo name and short link are placeholders until Alp picks them (see CLAUDE.md).
+# Published to GitHub Pages by .github/workflows/deploy-pages.yml. The go link isn't chosen yet (see CLAUDE.md).
 website:
+  site-url: "https://ncsu-libraries.github.io/ai-for-extension/"
+  repo-url: "https://github.com/NCSU-Libraries/ai-for-extension"
   title: "AI 101 for Extension: Working with Farm Data"
   description: "Budget a crop, plan a garden, and see what three seasons of records change about a farm plan, with AI tools. The data portion of AI 101 for Extension."
   favicon: images/favicon.svg

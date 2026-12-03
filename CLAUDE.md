@@ -16,8 +16,9 @@ Delaware and the Delaware Department of Agriculture.
   budgeting for a farm, using AI to plan a garden, and how collected data helps in the long run ("You tell me to
   collect data, but how is it helping me in the long run?"). The flyer promises "work with data" and "find reputable
   information".
-- **Repo name and short link aren't chosen yet.** The local folder is `delaware-ai`; `_quarto.yml` has no site-url
-  or repo-url until Alp picks them.
+- **Repo:** `NCSU-Libraries/ai-for-extension` (<https://github.com/NCSU-Libraries/ai-for-extension>), published at
+  <https://ncsu-libraries.github.io/ai-for-extension/> by the Pages workflow; the local folder is `delaware-ai`. The go
+  link isn't chosen yet.
 - **Private plan:** `instructor/` (gitignored, its own git repo) holds `plan.md` (run of show, decisions, open
   items) and `sources.md` (the research behind every number and link).
 
@@ -114,6 +115,9 @@ node tools/record-calculator.mjs        # after a render: re-record the 4.3 vide
 - If `tools/quarto.sh` fails with "exec format error", Docker Desktop has lost its Intel emulation (it happened on
   2026-11-24): turn on Settings → General → "Use Rosetta for x86_64/amd64 emulation on Apple Silicon".
 - An axe run that replaces `document.body` makes the planner's delayed screen-reader announcement throw; harmless.
+
+- The Pages workflow's actions must target Node.js 24, or GitHub warns that it's forcing Node 20 actions onto 24.
+  Check an action's own `action.yml` (`runs.using`) before bumping it; `upload-pages-artifact` hides `upload-artifact`.
 
 ## Git
 

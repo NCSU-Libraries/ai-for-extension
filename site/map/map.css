@@ -1,45 +1,59 @@
 /* The map: the data hour on one narrow screen, shared on Zoom beside an AI chat. Zoom shrinks the shared screen for
-   attendees, so the type is big and there is little of it. One part shows at a time, under a row of stops, and the
-   step you're on is marked. Sizes follow the map's own width (container queries), from about 500 to 1000 pixels. */
+   attendees, so the type is big and there is little of it. Every part is on one scrolling page; a sticky bar shows
+   the hour's stops, with Back and Next. Prompts open on demand, cut into their parts the way the ai-idig guide showed
+   its PARTS prompt, with the phrases worth talking about marked. Sizes follow the map's own width (container
+   queries), from about 500 to 1000 pixels. */
 .map {
   --red: #CC0000;
-  --red-soft: #FCEDED;
   --red-past: #F3CFCF;
   --ink: #1A1A1A;
   --text: #3D3D3D;
   --muted: #6D6E71;
   --rule: #E6E1DA;
   --paper: #FAF8F5;
+  --anatomy: #F6F4F0;
+  --marker: #FFE27A;
   container-type: inline-size;
   max-width: 1000px;
   margin: 0 auto;
-  padding: 14px 18px 32px;
+  padding: 14px 18px 40vh;
   color: var(--text);
 }
 
 /* The map has its own heading; Quarto's title block would only repeat the page name. */
 #title-block-header { display: none; }
+/* The site header scrolls away with the page here, instead of sliding back in on every scroll up (Quarto's headroom),
+   so the map's bar can always sit at the very top. */
+#quarto-header { position: absolute !important; transform: none !important; }
 
 .map-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; }
 .map .map-kicker { font-size: clamp(22px, 3.6cqi, 34px); font-weight: 800; color: var(--ink); margin: 0; line-height: 1.1; }
 .map .map-url { margin: 0; font-size: clamp(14px, 2cqi, 18px); color: var(--muted); }
 .map .map-url a { font-family: "JetBrains Mono", Menlo, Consolas, monospace; color: var(--red); text-decoration: none; }
 
-/* The stops: a line of dots, one per part, with the part's name under each. */
-.map-stops ol { list-style: none; margin: 14px 0 6px; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); position: relative; }
-.map-stops ol::before { content: ""; position: absolute; left: 8%; right: 8%; top: calc(clamp(34px, 6cqi, 50px) / 2); height: 3px; background: var(--rule); }
-.map-stop { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: none; padding: 0; cursor: pointer; color: var(--muted); font: inherit; }
-.map-dot { width: clamp(34px, 6cqi, 50px); height: clamp(34px, 6cqi, 50px); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-  background: #FFF; border: 3px solid #C9C4BD; color: var(--muted); font-weight: 800; font-size: clamp(15px, 2.6cqi, 22px); line-height: 1; }
-.map-stop-label { font-size: clamp(13px, 1.9cqi, 17px); font-weight: 600; white-space: nowrap; }
-.map-stop.is-past .map-dot { background: var(--red-past); border-color: var(--red-past); color: var(--red); }
-.map-stop[aria-current="step"] .map-dot { background: var(--red); border-color: var(--red); color: #FFF; }
-.map-stop[aria-current="step"] .map-stop-label { color: var(--red); font-weight: 800; }
-.map-stop:focus-visible { outline: none; }
-.map-stop:focus-visible .map-dot { outline: 3px solid var(--ink); outline-offset: 3px; }
+/* The bar: Back, a line of stops (the one you've scrolled to is filled), Next. */
+.map-bar { position: sticky; top: 0; z-index: 20; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 6px;
+  margin: 10px -18px 0; padding: 10px 18px 8px; background: #FFF; border-bottom: 1px solid var(--rule); }
+.map-stops { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); position: relative; }
+.map-stops::before { content: ""; position: absolute; left: 8%; right: 8%; top: calc(clamp(28px, 4.8cqi, 42px) / 2 - 1.5px); height: 3px; background: var(--rule); }
+.map-stops li, .map-jump { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted); }
+.map-dot { width: clamp(28px, 4.8cqi, 42px); height: clamp(28px, 4.8cqi, 42px); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: #FFF; border: 3px solid #C9C4BD; color: var(--muted); font-weight: 800; font-size: clamp(13px, 2.2cqi, 19px); line-height: 1; }
+.map-stop-label { font-size: clamp(12px, 1.7cqi, 15px); font-weight: 600; white-space: nowrap; }
+.map-stops li.is-past .map-dot { background: var(--red-past); border-color: var(--red-past); color: var(--red); }
+.map-stops li[aria-current="step"] .map-dot { background: var(--red); border-color: var(--red); color: #FFF; }
+.map-stops li[aria-current="step"] .map-stop-label { color: var(--red); font-weight: 800; }
+.map-jump { border: 0; background: none; padding: 0 4px; font: inherit; cursor: pointer; }
+.map-jump .map-dot { border-color: var(--red); color: var(--red); }
+.map-jump .map-stop-label { color: var(--red); }
+.map-jump:hover .map-dot { background: var(--red); color: #FFF; }
+.map-jump:disabled { opacity: 0.3; cursor: default; }
+.map-jump:disabled .map-dot { background: #FFF; color: var(--red); }
+.map-jump:focus-visible { outline: none; }
+.map-jump:focus-visible .map-dot { outline: 3px solid var(--ink); outline-offset: 3px; }
 
 /* One part. */
-.map-part { margin-top: 14px; border-top: 4px solid var(--red); padding-top: 14px; }
+.map-part { margin-top: 26px; border-top: 4px solid var(--red); padding-top: 14px; }
 .map-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .map .map-name { font-size: clamp(26px, 4.8cqi, 44px); font-weight: 800; color: var(--ink); margin: 0; line-height: 1.1; border: 0; padding: 0; }
 .map-badge { flex: none; width: 1.5em; height: 1.5em; border-radius: 50%; background: var(--red); color: #FFF; display: inline-flex; align-items: center; justify-content: center;
@@ -52,32 +66,38 @@
 .map .map-question { display: block; margin: 12px 0 10px; padding-left: 14px; border-left: 6px solid var(--red); color: var(--ink);
   font-size: clamp(19px, 3.2cqi, 29px); font-weight: 600; line-height: 1.3; }
 
-/* The steps. The one you're on is marked; click any step to move there. */
-.map-part > ol { list-style: none; counter-reset: step; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.map-part > ol > li { counter-increment: step; position: relative; padding: 8px 12px 8px calc(1.75em + 22px); border: 2px solid transparent; border-radius: 12px;
-  font-size: clamp(17px, 2.7cqi, 25px); line-height: 1.35; cursor: pointer; color: #55585C; }
-.map-part > ol > li::before { content: counter(step); position: absolute; left: 10px; top: 8px; width: 1.5em; height: 1.5em; border-radius: 50%;
+/* The steps. */
+.map-part > ol { list-style: none; counter-reset: step; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.map-part > ol > li { counter-increment: step; position: relative; padding: 4px 0 4px calc(1.6em + 14px); font-size: clamp(17px, 2.7cqi, 25px); line-height: 1.35; }
+.map-part > ol > li::before { content: counter(step); position: absolute; left: 0; top: 4px; width: 1.5em; height: 1.5em; border-radius: 50%;
   border: 2px solid #C9C4BD; color: var(--muted); font-weight: 800; font-size: 0.85em; display: flex; align-items: center; justify-content: center; }
 .map-part > ol > li strong { color: var(--ink); }
-.map-part > ol > li.is-now { background: var(--red-soft); border-color: var(--red); color: var(--text); }
-.map-part > ol > li.is-now::before { background: var(--red); border-color: var(--red); color: #FFF; }
 .map-part > ol > li p { margin: 0; }
 .map .map-ref { display: block; margin-top: 6px; padding: 6px 10px; background: var(--paper); border: 1px solid var(--rule); border-radius: 10px;
   font-size: 0.9em; color: var(--text); font-variant-numeric: tabular-nums; }
-.map-part > ol > li.is-now .map-ref { background: #FFF; }
 
-/* Copy buttons: copy the guide's own prompt, to paste into the chat beside the map. */
-.map .map-copy { display: inline-block; margin: 4px 0 0 4px; padding: 3px 12px; border: 2px solid var(--red); border-radius: 999px; background: #FFF; color: var(--red);
-  font: 700 0.72em/1.4 inherit; font-family: inherit; vertical-align: 0.1em; cursor: pointer; text-decoration: none; white-space: nowrap; }
-.map .map-copy:hover, .map .map-copy:focus-visible { background: var(--red); color: #FFF; }
-.map .map-copy:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+/* A prompt: Copy, Show the prompt, and the prompt itself when it's shown. */
+.map-prompt-box { margin-top: 8px; }
+.map-prompt-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.map .map-btn { display: inline-block; padding: 3px 14px; border: 2px solid var(--red); border-radius: 999px; background: #FFF; color: var(--red);
+  font: 700 0.72em/1.45 inherit; font-family: inherit; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.map .map-copy { background: var(--red); color: #FFF; }
+.map .map-btn:hover { background: var(--red); color: #FFF; }
+.map .map-copy:hover { background: #990000; border-color: #990000; }
+.map .map-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.map-anatomy { margin-top: 10px; padding: 4px 14px; background: var(--anatomy); border: 1px solid var(--rule); border-radius: 10px; color: var(--ink); }
+.map-anatomy .part { display: grid; grid-template-columns: 1.6em minmax(0, 1fr); column-gap: 0.6em; align-items: start; padding: 8px 0; border-top: 1px solid #DAD4CB; }
+.map-anatomy .part:first-child { border-top: 0; }
+.map-anatomy .part.plain { grid-template-columns: minmax(0, 1fr); }
+.map-anatomy .num { width: 1.6em; height: 1.6em; margin-top: 0.1em; border-radius: 50%; background: var(--red); color: #FFF; display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 0.8em; line-height: 1; }
+.map-anatomy p { margin: 0; font-family: "JetBrains Mono", Menlo, Consolas, monospace; font-size: 0.72em; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.map-anatomy mark { background: var(--marker); color: var(--ink); padding: 0.05em 0.15em; border-radius: 3px; }
 
 /* What to take away from the part. */
 .map .map-take { display: block; margin-top: 14px; padding: 12px 16px; border-radius: 12px; background: var(--ink); color: #FFF;
   font-size: clamp(18px, 3cqi, 27px); font-weight: 700; line-height: 1.3; }
 .map .map-take::before { content: attr(data-label); display: block; margin-bottom: 2px; font-size: 0.55em; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #FF9C9C; }
-
-.map .map-hint { margin: 18px 0 0; font-size: 14px; color: var(--muted); }
 
 @container (max-width: 560px) {
   .map-stop-label { display: none; }

@@ -1,130 +1,171 @@
-// The map (map.qmd): one part at a time, a row of stops, and the step you're on. You move by hand (a click, the arrow
-// keys or a presentation clicker's Page Up and Page Down), never by a clock. The Copy buttons copy the guide's own
-// prompts, read from index.html, so the two pages can't disagree; if that read fails, they link to the guide instead.
+// The map (map.qmd): every part on one scrolling page. A sticky bar shows the hour's stops, and the stop you've
+// scrolled to fills in by itself. Back and Next jump a whole part, and so do the left and right arrow keys. Each prompt
+// has Copy, which copies the guide's exact text, and Show the prompt, which opens it with the phrases worth talking
+// about marked. Both come from map/prompts.js, which tools/extract_prompts.py writes from the guide.
 (function () {
   "use strict";
   const parts = Array.from(document.querySelectorAll(".map-part"));
-  const nav = document.getElementById("map-stops");
-  if (!parts.length || !nav) return;
-  const steps = parts.map((p) => Array.from(p.querySelectorAll(":scope > ol > li")));
+  const bar = document.getElementById("map-bar");
+  if (!parts.length || !bar) return;
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // The stops.
-  const list = document.createElement("ol");
-  parts.forEach((p, i) => {
-    const li = document.createElement("li");
+  const dot = (content, icon) => {
+    const d = document.createElement("span");
+    d.className = "map-dot";
+    d.setAttribute("aria-hidden", "true");
+    if (icon) {
+      const i = document.createElement("i");
+      i.className = "bi " + icon;
+      d.append(i);
+    } else {
+      d.textContent = content;
+    }
+    return d;
+  };
+  const label = (text) => {
+    const l = document.createElement("span");
+    l.className = "map-stop-label";
+    l.textContent = text;
+    return l;
+  };
+  const jump = (cls, text, name, icon) => {
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "map-stop";
-    b.dataset.i = String(i);
-    const dot = document.createElement("span");
-    dot.className = "map-dot";
-    dot.setAttribute("aria-hidden", "true");
-    if (p.dataset.icon) {
-      const icon = document.createElement("i");
-      icon.className = "bi " + p.dataset.icon;
-      dot.append(icon);
-    } else {
-      dot.textContent = p.dataset.short;
-    }
-    const label = document.createElement("span");
-    label.className = "map-stop-label";
-    label.textContent = p.dataset.label;
-    b.append(dot, label);
-    li.append(b);
-    list.append(li);
+    b.className = "map-jump " + cls;
+    b.setAttribute("aria-label", name);
+    b.append(dot("", icon), label(text));
+    return b;
+  };
+
+  // The bar: Back, the stops, Next.
+  const back = jump("map-back", "Back", "Previous part", "bi-chevron-left");
+  const next = jump("map-next", "Next", "Next part", "bi-chevron-right");
+  const stops = document.createElement("ol");
+  stops.className = "map-stops";
+  parts.forEach((p) => {
+    const li = document.createElement("li");
+    li.append(dot(p.dataset.short, p.dataset.icon), label(p.dataset.label));
+    stops.append(li);
   });
-  nav.append(list);
+  bar.append(back, stops, next);
 
-  // Where we are: from the link (#part-2), else from the last visit, else the start.
-  const load = () => { try { return JSON.parse(localStorage.getItem("map-place") || "null"); } catch (e) { return null; } };
-  const save = (v) => { try { localStorage.setItem("map-place", JSON.stringify(v)); } catch (e) { /* private window */ } };
-  let place = { part: 0, step: 0 };
-  const linked = parts.findIndex((p) => "#" + p.id === location.hash);
-  const saved = load();
-  if (linked >= 0) place = { part: linked, step: 0 };
-  else if (saved && parts[saved.part]) place = { part: saved.part, step: Math.max(0, Math.min(saved.step | 0, steps[saved.part].length - 1)) };
-
-  function show() {
-    parts.forEach((p, i) => { p.hidden = i !== place.part; });
-    nav.querySelectorAll(".map-stop").forEach((b, i) => {
-      b.classList.toggle("is-past", i < place.part);
-      if (i === place.part) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+  // Where we are: the last part whose top has reached the bar. While Back or Next is still scrolling, it's the part
+  // being scrolled to, so a second click goes one further instead of repeating the first.
+  let current = 0;
+  let aim = -1;
+  let aimUntil = 0;
+  function update() {
+    const line = bar.getBoundingClientRect().bottom + 40;
+    let here = 0;
+    parts.forEach((p, k) => { if (p.getBoundingClientRect().top <= line) here = k; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) here = parts.length - 1;
+    if (aim >= 0 && performance.now() < aimUntil) here = aim; else aim = -1;
+    current = here;
+    stops.querySelectorAll("li").forEach((li, k) => {
+      li.classList.toggle("is-past", k < here);
+      if (k === here) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
     });
-    steps.forEach((items, i) => items.forEach((li, j) => {
-      const now = i === place.part && j === place.step;
-      li.classList.toggle("is-now", now);
-      if (now) li.setAttribute("aria-current", "true"); else li.removeAttribute("aria-current");
-    }));
-    save(place);
-    if (history.replaceState) history.replaceState(null, "", "#" + parts[place.part].id);
+    back.disabled = here === 0;
+    next.disabled = here === parts.length - 1;
   }
+  let queued = false;
+  const later = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; update(); });
+  };
+  window.addEventListener("scroll", later, { passive: true });
+  window.addEventListener("resize", later);
 
-  function move(by) {
-    let { part, step } = place;
-    step += by;
-    if (step >= steps[part].length) {
-      if (part < parts.length - 1) { part += 1; step = 0; } else { step = steps[part].length - 1; }
-    } else if (step < 0) {
-      if (part > 0) { part -= 1; step = Math.max(0, steps[part].length - 1); } else { step = 0; }
-    }
-    place = { part, step };
-    show();
+  function go(k) {
+    const to = Math.max(0, Math.min(parts.length - 1, k));
+    aim = to;
+    aimUntil = performance.now() + 1000;
+    const top = parts[to].getBoundingClientRect().top + window.scrollY - bar.offsetHeight - 12;
+    window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
+    update();
   }
-
-  nav.addEventListener("click", (e) => {
-    const b = e.target.closest(".map-stop");
-    if (!b) return;
-    place = { part: Number(b.dataset.i), step: 0 };
-    show();
-  });
-  parts.forEach((p, i) => p.addEventListener("click", (e) => {
-    if (!(e.target instanceof Element) || e.target.closest("button, a")) return;
-    const j = steps[i].indexOf(e.target.closest("li"));
-    if (j < 0) return;
-    place = { part: i, step: j };
-    show();
-  }));
+  back.addEventListener("click", () => go(current - 1));
+  next.addEventListener("click", () => go(current + 1));
   document.addEventListener("keydown", (e) => {
     const t = e.target instanceof Element ? e.target : null;
-    if (e.altKey || e.ctrlKey || e.metaKey || (t && t.closest("input, textarea, select"))) return;
-    if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); move(1); }
-    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); move(-1); }
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (t && t.closest("input, textarea, select"))) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); go(current + 1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); go(current - 1); }
   });
 
-  // The prompts, read from the guide.
-  const buttons = Array.from(document.querySelectorAll("button.map-copy"));
-  let promptText = null;
-  const toLink = (b) => {
-    const a = document.createElement("a");
-    a.className = "map-copy";
-    a.href = "index.html#" + b.dataset.prompt;
-    a.target = "_blank";
-    a.rel = "noopener";
-    a.textContent = "Open it in the guide";
-    b.replaceWith(a);
-  };
-  fetch("index.html")
-    .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
-    .then((html) => {
-      const doc = new DOMParser().parseFromString(html, "text/html");
-      promptText = (id, n) => {
-        const code = doc.querySelectorAll("#" + id + " .prompt code")[n];
-        return code ? code.textContent.replace(/\s+$/, "") : "";
-      };
-      buttons.forEach((b) => { if (!promptText(b.dataset.prompt, Number(b.dataset.n) || 0)) toLink(b); });
-    })
-    .catch(() => buttons.forEach(toLink));
+  // The prompts.
+  const prompts = window.MAP_PROMPTS || {};
+  document.querySelectorAll(".map-prompt[data-prompt]").forEach((slot) => {
+    const key = slot.dataset.prompt;
+    const data = prompts[key];
+    const box = document.createElement("div");
+    box.className = "map-prompt-box";
+    if (!data) {
+      const a = document.createElement("a");
+      a.className = "map-btn map-show";
+      a.href = "index.html";
+      a.textContent = "The prompt is in the guide";
+      box.append(a);
+      slot.replaceWith(box);
+      return;
+    }
+    const row = document.createElement("div");
+    row.className = "map-prompt-row";
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "map-btn map-copy";
+    copy.textContent = "Copy";
+    const show = document.createElement("button");
+    show.type = "button";
+    show.className = "map-btn map-show";
+    show.textContent = "Show the prompt";
+    const view = document.createElement("div");
+    view.className = "map-anatomy";
+    view.id = "prompt-" + key;
+    view.hidden = true;
+    show.setAttribute("aria-expanded", "false");
+    show.setAttribute("aria-controls", view.id);
+    data.parts.forEach((part) => {
+      const line = document.createElement("div");
+      line.className = part.badge ? "part" : "part plain";
+      if (part.badge) {
+        const num = document.createElement("span");
+        num.className = "num";
+        num.setAttribute("aria-hidden", "true");
+        num.textContent = part.badge;
+        line.append(num);
+      }
+      const p = document.createElement("p");
+      part.text.forEach((s) => {
+        if (s.m) {
+          const m = document.createElement("mark");
+          m.textContent = s.m;
+          p.append(m);
+        } else {
+          p.append(document.createTextNode(s.t));
+        }
+      });
+      line.append(p);
+      view.append(line);
+    });
+    row.append(copy, show);
+    box.append(row, view);
+    slot.replaceWith(box);
 
-  document.addEventListener("click", async (e) => {
-    const b = e.target instanceof Element ? e.target.closest("button.map-copy") : null;
-    if (!b || !promptText) return;
-    const text = promptText(b.dataset.prompt, Number(b.dataset.n) || 0);
-    if (!text) return;
-    const label = b.textContent;
-    try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; }
-    catch (err) { b.textContent = "Copy didn't work: use the guide"; }
-    setTimeout(() => { b.textContent = label; }, 1800);
+    copy.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(data.plain); copy.textContent = "Copied"; }
+      catch (err) { copy.textContent = "Copy didn't work: use the guide"; }
+      setTimeout(() => { copy.textContent = "Copy"; }, 1800);
+    });
+    show.addEventListener("click", () => {
+      const opening = view.hidden;
+      view.hidden = !opening;
+      show.setAttribute("aria-expanded", String(opening));
+      show.textContent = opening ? "Hide the prompt" : "Show the prompt";
+      later();
+    });
   });
 
-  show();
+  update();
 })();

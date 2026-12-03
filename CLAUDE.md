@@ -63,7 +63,8 @@ Delaware and the Delaware Department of Agriculture.
 | Path | Contents |
 | --- | --- |
 | `site/index.qmd` | The whole site, one page: Welcome (the farm map, what you can paste, by employer), 1 Budget a crop (CRAFT prompt, checked against UD's 2026 small-scale tomato budget and its waterfall), 2 Plan a garden (frost date against UD's fact sheet), 3 From notes to records (a made-up voice note, then a rules follow-up), 4 What records do in the long run (4.1 to 4.3 are the planner; 4.4 NAP and WFRP), 5 Wrapping up (three habits, teach it yourself), Reference (with the made-up farm's sources) |
-| `site/map.qmd`, `site/map/` | The map: the hour on one narrow screen, to share on Zoom beside an AI chat. One part at a time under a row of stops; the presenter moves it (a click, the arrow keys, a clicker's Page Up and Page Down), never a clock. Its numbers are `{{< var >}}`s. Its Copy buttons read the guide's prompts from `index.html` at runtime, by section id and order in the section (`data-prompt`, `data-n`); if that read fails they link to the guide |
+| `site/map.qmd`, `site/map/` | The map: the hour on one narrow screen, to share on Zoom beside an AI chat. Every part on one scrolling page; a sticky bar shows the stops (the one scrolled to fills in) with Back and Next, which jump a part (so do ← and →). No clock and no clicking through steps (Alp, 2026-12-02). Its numbers are `{{< var >}}`s. Each prompt has Copy (the exact text) and Show the prompt: the CRAFT prompts cut into their five parts, as the ai-idig guide showed its PARTS prompt, with the phrases worth talking about marked. Both come from `map/prompts.js` |
+| `tools/extract_prompts.py` | Writes `site/map/prompts.js` from the prompt boxes in `index.qmd`: each prompt's exact text, its CRAFT parts and its marked phrases (listed in the script). Stops if a prompt, a CRAFT part or a marked phrase goes missing |
 | `site/planner/planner.js`, `planner.css` | The planner in part 4: the records cards and table, the four steps, the sliders, the field view, the hours chart, the three prompts. It finds its parts anywhere on the page by their `pl-` ids |
 | `site/planner/farm-data.js` | Generated: the farm, the crops (with their letters), and the two sets of numbers |
 | `site/downloads/farm-records.{csv,xlsx}` | Generated: one row per crop per season |
@@ -82,6 +83,7 @@ Delaware and the Delaware Department of Agriculture.
 ```bash
 uv run --with openpyxl python -I tools/make_data.py   # rebuild the farm data
 uv run --with pyyaml python -I tools/make_figures.py # redraw the five figures (after make_data.py or the variables)
+python3 -I tools/extract_prompts.py                 # the map's copies of the prompts (after changing a prompt)
 tools/quarto.sh render site      # build into site/_site (Docker must be running)
 tools/quarto.sh preview site     # http://localhost:4848
 node tools/shoot.mjs build/shots.json   # screenshots of the planner in four states
@@ -103,9 +105,9 @@ node tools/record-ai.mjs tools/videos/garden.json   # re-record a part's video (
   planner's field all read those two, so they can't drift apart. Run the dataviz validator again before changing a
   color.
 - **The planner holds no farm numbers;** it reads `window.FARM`.
-- **The map follows the guide.** A Copy button finds its prompt by the section's id and the prompt's place in that
-  section. After adding, moving or removing a prompt in `index.qmd`, check that each of the map's buttons copies the
-  right prompt.
+- **The map follows the guide.** After changing any prompt in `index.qmd`, run `tools/extract_prompts.py`: the map's
+  Copy and Show come from its output. It finds a prompt by its section's id and its place in that section, so after
+  adding or moving a prompt, check the script's list too.
 - **A prompt goes on a page only after it has run** in at least Claude, Gemini and Copilot. Record runs in
   `instructor/dry-run.md`.
 - **The 4.3 video records the real pages,** so re-record it after changing the planner, the 4.3 prompt or the calculator.

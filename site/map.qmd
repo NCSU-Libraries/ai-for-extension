@@ -1,6 +1,6 @@
 ---
 title: "Data hour map"
-description: "The data hour of AI 101 for Extension on one narrow screen, for sharing beside an AI chat: where we are, what to paste, and what to check."
+description: "The data hour of AI 101 for Extension on one narrow screen, for sharing beside an AI chat: what to paste, what to check, and the prompts with the parts worth talking about."
 toc: false
 number-sections: false
 page-layout: full
@@ -8,6 +8,7 @@ title-block-style: none
 css: map/map.css
 include-after-body:
   text: |
+    <script src="map/prompts.js"></script>
     <script src="map/map.js"></script>
 ---
 
@@ -18,7 +19,8 @@ include-after-body:
   <h1 class="map-kicker">Working with Farm Data</h1>
   <p class="map-url">The guide: <a href="index.html">ncsu-libraries.github.io/ai-for-extension</a></p>
 </header>
-<nav class="map-stops" id="map-stops" aria-label="The hour, part by part"></nav>
+<nav class="map-bar" id="map-bar" aria-label="The hour, part by part"></nav>
+<noscript><p>The map needs JavaScript for its prompts. The guide has them all: <a href="index.html">open the guide</a>.</p></noscript>
 ```
 
 ::: {#start .map-part data-short="" data-icon="bi-flag" data-label="Welcome"}
@@ -48,7 +50,7 @@ include-after-body:
 [Can an AI tool draft a crop budget you can trust?]{.map-question}
 
 1. **New chat. Send the budget prompt:** {{< var ud-tomato.area >}} of tomatoes, with a source for every number.
-   <button type="button" class="map-copy" data-prompt="sec-budget-ask" data-n="0">Copy the prompt</button>
+   <span class="map-prompt" data-prompt="budget"></span>
 2. **Compare it with UD's budget for the same plot.**
    [{{< var ud-tomato.plants >}} plants · {{< var ud-tomato.marketed-lb >}} lb sold · {{< var ud-tomato.income >}} in ·
    {{< var ud-tomato.total >}} out · **{{< var ud-tomato.left >}} left**, with her {{< var ud-tomato.hours >}} hours
@@ -56,11 +58,11 @@ include-after-body:
 3. **Ask three questions.** Where did each number come from? What's missing: her labor, the tiller and land, the share
    that won't sell? At what price does she break even?
 4. **Ask about her labor.** UD counts {{< var ud-tomato.hours >}} hours.
-   <button type="button" class="map-copy" data-prompt="sec-budget-check" data-n="0">Copy the follow-up</button>
+   <span class="map-prompt" data-prompt="labor"></span>
 5. **Ask which numbers to check first.**
-   <button type="button" class="map-copy" data-prompt="sec-budget-check" data-n="1">Copy the follow-up</button>
+   <span class="map-prompt" data-prompt="check-first"></span>
 6. **Deep research finds published budgets** (1.3, run the day before). Open two links, check the year, and look for
-   UD's. <button type="button" class="map-copy" data-prompt="sec-budget-research" data-n="0">Copy the prompt</button>
+   UD's. <span class="map-prompt" data-prompt="research"></span>
 
 [Every difference is an assumption you can name.]{.map-take data-label="The check"}
 
@@ -75,7 +77,7 @@ include-after-body:
 [Does the AI know Delaware's growing season?]{.map-question}
 
 1. **New chat. Send the garden prompt:** a family's first garden in Dover, 20 by 30 feet.
-   <button type="button" class="map-copy" data-prompt="sec-garden-ask" data-n="0">Copy the prompt</button>
+   <span class="map-prompt" data-prompt="garden"></span>
 2. **Which frost date, for which town, from where?**
    [UD: in Dover, a 1 in 10 chance of a freeze after **{{< var garden.dover >}}** · the Almanac's
    {{< var garden.almanac >}} is a 3 in 10 date · UD's garden fact sheet: {{< var garden.last-frost >}}, with tender
@@ -96,14 +98,14 @@ include-after-body:
 [Can AI make records less of a chore?]{.map-question}
 
 1. **New chat. Send the voice note, all of it.** The rule that matters: use only numbers she said.
-   <button type="button" class="map-copy" data-prompt="sec-notes-ask" data-n="0">Copy the prompt</button>
+   <span class="map-prompt" data-prompt="notes"></span>
 2. **Prices she didn't say.** She gave none for corn or squash. Did one appear?
 3. **Her guesses.** How did it write "sold out by eleven" and "maybe thirty-five"?
 4. **Took home.** Did it work it out? With "use only numbers she said", it shouldn't have.
 5. **Units.** She brought crates and sold pounds.
 6. **Everything else.** The market fee, her nine hours and the pantry, kept apart from the crops.
 7. **Add the rules,** so the table comes out the same every time.
-   <button type="button" class="map-copy" data-prompt="sec-notes-ask" data-n="1">Copy the rules</button>
+   <span class="map-prompt" data-prompt="rules"></span>
 
 [Use only the numbers she said, then check what the AI added or left out.]{.map-take data-label="The check"}
 
@@ -150,9 +152,5 @@ include-after-body:
 [Only the first habit tells her how much her market buys. No budget can.]{.map-take data-label="Take home"}
 
 :::
-
-```{=html}
-<p class="map-hint">Use the arrow keys, or click a stop or a step, to move.</p>
-```
 
 :::

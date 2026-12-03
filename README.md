@@ -31,6 +31,7 @@ coding needed, and any AI chat tool works.
 | `site/video/` | A video for each part: the guide's prompt in a real AI tool (`tools/record-ai.mjs`), and the 4.3 calculator (`tools/record-calculator.mjs`) |
 | `tools/make_data.py` | Every number about the farm, with its sources. Writes the planner's data, the downloads and the page's variables |
 | `tools/make_figures.py` | Draws the page's figures from those numbers |
+| `tools/extract_prompts.py` | Writes the map's copies of the guide's prompts, with the phrases to talk about marked |
 
 ## The farm is made up
 
@@ -44,6 +45,7 @@ The scripts run Quarto 1.10.18 in Docker, so start Docker first.
 ```bash
 uv run --with openpyxl python -I tools/make_data.py    # the farm's data, after changing a number
 uv run --with pyyaml python -I tools/make_figures.py   # the figures
+python3 -I tools/extract_prompts.py                     # the map's copies of the prompts, after changing one
 tools/quarto.sh render site                             # builds site/_site
 python3 tools/check_links.py                            # checks every link and image in site/_site
 ```

@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tally Catcher</title>
+<meta name="description" content="Her market-day voice note falls from the stall as paper slips. Catch the numbers she said for her tally, and let the made-up ones fall.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Inter:wght@400;600;700&display=swap">
+<style>
+  /* A market stall on a canvas, 640 by 360. The pixel art is drawn at half size and doubled, so it comes in 2 by 2
+     blocks; the words on the slips are Inter at full size, big enough to read on a phone. The canvas scales up
+     without smoothing. The tally, the panels and the status line are plain HTML. Nothing flashes. Light theme, the
+     guide's NC State red. */
+  :root {
+    --red: #CC0000; --ink: #1A1A1A; --text: #3D3D3D; --muted: #6D6E71; --rule: #E6E1DA; --paper: #FAF8F5;
+    --good: #1E6B3A; --bad: #B00000; color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--text); font: 400 17px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  .bar { background: var(--red); color: #FFF; padding: 12px max(16px, calc((100% - 960px) / 2)); font-weight: 700; }
+  .bar a { color: #FFF; }
+  .bar a:focus-visible { outline: 3px solid #FFF; outline-offset: 3px; }
+  /* Inter here, not Pixelify Sans: at this size Pixelify's capital C reads as O. */
+  .bar h1 { display: inline; margin: 0; font: 700 1em Inter, system-ui, sans-serif; letter-spacing: 0.02em; }
+  main { max-width: 960px; margin: 0 auto; padding: 16px 16px 40px; }
+  .hud { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; font: 700 clamp(16px, 2.3vw, 21px) Inter, system-ui, sans-serif; color: var(--ink); margin: 0 0 8px; font-variant-numeric: tabular-nums; }
+  .hud b { color: var(--red); }
+  .hud .grow { flex: 1; }
+  .hud button { font: inherit; font-size: 0.8em; border: 2px solid var(--ink); background: #FFF; color: var(--ink); border-radius: 6px; padding: 2px 10px; cursor: pointer; }
+  #pause-btn { min-width: 5.2em; }
+  .screen { position: relative; border: 4px solid var(--ink); border-radius: 6px; background: #A2D7EF; line-height: 0; }
+  canvas { width: 100%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+  body.playing canvas { touch-action: none; cursor: ew-resize; }
+  .pause { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(26, 26, 26, 0.55); padding: 0 12px; }
+  .pause p { margin: 0; display: flex; flex-direction: column; gap: 4px; align-items: center; background: var(--ink); color: #FFF; border-radius: 8px; padding: 10px 18px 12px;
+    font: 700 clamp(24px, 5vw, 44px) "Pixelify Sans", Inter, sans-serif; line-height: 1.2; text-align: center; }
+  .pause span { font: 600 clamp(15px, 2.2vw, 19px) Inter, system-ui, sans-serif; }
+  .feed { margin-top: 10px; background: #FFF; border: 3px solid var(--ink); border-radius: 8px; padding: 8px 12px; min-height: 64px; }
+  .feed p { margin: 0; font: 600 clamp(15px, 2.2vw, 19px)/1.35 Inter, system-ui, sans-serif; color: var(--ink); }
+  .feed .who { display: block; font: 600 12px Inter, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .feed .tag { font-weight: 700; }
+  .feed .tag.good { color: var(--good); }
+  .feed .tag.bad { color: var(--bad); }
+  .panel { margin-top: 14px; background: #FFF; border: 3px solid var(--ink); border-radius: 8px; padding: 16px 18px; }
+  .panel h2 { font: 700 clamp(24px, 4.5vw, 34px) "Pixelify Sans", Inter, sans-serif; color: var(--ink); margin: 0 0 8px; line-height: 1.15; }
+  .panel h2:focus { outline: none; }
+  .panel h3 { font: 700 18px/1.3 Inter, system-ui, sans-serif; color: var(--ink); margin: 18px 0 6px; }
+  .panel p { margin: 0 0 10px; }
+  .panel ul { margin: 0 0 10px; padding-left: 20px; }
+  .panel li { margin: 4px 0; }
+  .panel li b { color: var(--ink); }
+  .small { font-size: 14px; color: var(--muted); }
+  .btn { font: 700 17px Inter, system-ui, sans-serif; border: 3px solid var(--ink); background: var(--red); color: #FFF; border-radius: 6px; padding: 8px 18px; cursor: pointer; box-shadow: 0 4px 0 var(--ink); text-decoration: none; display: inline-block; }
+  .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
+  .btn.quiet { background: #FFF; color: var(--ink); }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px 18px; margin-top: 14px; align-items: center; }
+  .check { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); cursor: pointer; }
+  .check input { width: 20px; height: 20px; margin: 0; accent-color: var(--red); cursor: pointer; }
+  .voice { margin-top: 14px; }
+  .voice summary { font-weight: 700; color: var(--ink); cursor: pointer; }
+  .voice blockquote { margin: 8px 0 0; padding: 10px 14px; border-left: 6px solid var(--red); background: var(--paper); border-radius: 6px; font-size: 16px; color: var(--ink); }
+  .tally { margin-top: 14px; background: #FFF; border: 3px solid var(--ink); border-radius: 8px; padding: 12px 14px 6px; }
+  .tally h2 { font: 700 18px/1.3 Inter, system-ui, sans-serif; color: var(--ink); margin: 0; }
+  .tally .small { margin: 2px 0 6px; }
+  .tablewrap { overflow-x: auto; container-type: inline-size; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  thead th { font: 600 14px Inter, sans-serif; color: var(--muted); border-bottom: 2px solid var(--ink); vertical-align: bottom; }
+  tbody th { font-weight: 600; color: var(--ink); font-size: 16px; }
+  td { color: var(--ink); font-size: 16px; }
+  td .item { display: block; }
+  td .gap { font-style: italic; color: var(--muted); }
+  .t-narrow { display: none; }
+  .t-narrow tbody th { width: 1%; white-space: nowrap; }
+  .chip { display: inline-block; margin: 1px 0 3px; padding: 0 7px; border: 1px solid #CFC8BD; border-radius: 4px; background: var(--paper); }
+  .chip.gap { border-style: dashed; background: #FFF; }
+  @container (max-width: 600px) {
+    .t-wide { display: none; }
+    .t-narrow { display: table; }
+  }
+  .take { margin-top: 14px; background: var(--ink); color: #FFF; border-radius: 8px; padding: 12px 16px; font-weight: 700; font-size: 19px; }
+  .take small { display: block; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: #FF9C9C; }
+  .take p { margin: 6px 0 0; }
+  .howto { margin: 0 0 14px; background: #FFF; border: 2px solid var(--ink); border-radius: 8px; }
+  .howto summary { padding: 8px 14px; font-weight: 700; color: var(--ink); cursor: pointer; }
+  .howto ul { margin: 0; padding: 0 18px 14px 36px; }
+  .howto li { margin: 6px 0; }
+  .howto li b { color: var(--ink); }
+  button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible, .tablewrap:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .bar a:focus-visible { outline-color: #FFF; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: no-preference) {
+    td .fresh { animation: inked 1200ms ease-out; }
+    @keyframes inked { from { background-color: #FCEDED; } to { background-color: var(--paper); } }
+  }
+  @media (max-width: 520px) {
+    .tally { padding: 10px 10px 4px; }
+    .panel { padding: 14px 12px; }
+    th, td { padding: 5px 6px; }
+  }
+</style>
+</head>
+<body>
+<header class="bar"><a href="../index.html"><span aria-hidden="true">← </span>The guide: Working with Farm Data</a><span aria-hidden="true"> · </span><h1>Tally Catcher</h1></header>
+<main>
+<details class="howto">
+  <summary>How to play</summary>
+  <ul>
+    <li><b>Goal:</b> build her market tally from her voice note. Catch every number she said and none she didn't. Your score is the said numbers you catch minus the made-up ones you catch, out of 18. A game takes about 75 seconds.</li>
+    <li><b>Move the clipboard</b> with the left and right arrow keys, or A and D. You can also drag it with a mouse or a finger. <b>Pause</b> (or P) stops the slips. <b>Restart</b> starts over with new slips. Tick <b>Slower slips</b> before you start for more time to read.</li>
+    <li><b>What counts as said:</b> a number in her note, as she said it. If she wasn't sure, it keeps its (?). A number worked out from hers, like brought minus sold, doesn't count unless she said it too.</li>
+    <li><b>Catch a made-up slip</b> and you lose one of your three lives, and the game tells you she never said it. At 0 lives the game ends.</li>
+    <li><b>A said slip that hits the ground</b> is a gap in her tally. You keep your lives.</li>
+    <li>Her voice note is from part 3 of the guide, From notes to records. The farm is made up.</li>
+  </ul>
+</details>
+  <div class="hud" id="hud">
+    <span>In the tally <b id="hud-tally">0</b> of 18</span><span>Lives <b id="hud-lives">3</b></span><span>Slips left <b id="hud-left">30</b></span><span class="grow" aria-hidden="true"></span>
+    <button type="button" id="pause-btn" hidden>Pause</button><button type="button" id="restart-btn">Restart</button>
+  </div>
+  <div class="screen">
+    <canvas id="scene" width="640" height="360" role="img" aria-label="Her market stall. Paper slips fall from the awning toward her clipboard."></canvas>
+    <div class="pause" id="paused" hidden><p>Paused<span>Press P or the button to go on</span></p></div>
+  </div>
+  <div class="feed" id="feed" hidden><p><span class="who">Last slip</span><span id="feed-line"></span></p></div>
+  <section class="panel" id="panel"></section>
+  <section class="tally" id="tally">
+    <h2 id="tally-h">Her market tally, Saturday, August 8</h2>
+    <p class="small">Each number she said that you catch goes here.</p>
+    <div class="tablewrap" id="tally-sheet" role="region" aria-labelledby="tally-h" tabindex="0"></div>
+  </section>
+  <p id="say" class="visually-hidden" aria-live="polite"></p>
+  <noscript><p>Tally Catcher needs JavaScript to play.</p></noscript>
+</main>
+
+<script>
+"use strict";
+// ---- Her voice note, as slips -------------------------------------------------------------------------------------
+// The note is the guide's (part 3, From notes to records; the farm is made up). SAID holds the 18 numbers she said,
+// each with the tally cell it fills; one she wasn't sure of keeps its (?). MADE_UP holds 12 she never said: prices she
+// didn't give, near misses, and numbers worked out from hers. Took home is brought minus sold, and "use only numbers
+// she said" rules that out; the guide's second prompt asks for it on purpose, with rules.
+const NOTE = "Okay, market notes for Saturday, August eighth. Hot one. Tomatoes, I brought six crates, about a hundred and fifty pounds, and sold, I think, a hundred and ten, so forty came home, mostly the soft ones. Three fifty a pound till noon, then three. Corn, brought eighty dozen and sold out by eleven. People were asking for more. Squash, sixty pounds, sold maybe thirty-five, everybody has squash this week. Kale, thirty bunches, sold twenty-two at three fifty. Watermelons, twelve, sold nine at seven dollars each. Oh, and Denise from the church pantry says she'll take leftovers on Saturdays. Market fee was twenty-five. Spent about nine hours there with setup.";
+const ROWS = ["Tomatoes", "Corn", "Squash", "Kale", "Watermelon", "Market"];
+const COLS = [["brought", "Brought"], ["sold", "Sold"], ["home", "Took home"], ["price", "Price"], ["other", "Other"]];
+const SAID = [
+  ["Tomatoes", "brought 150 lb", "brought", "150 lb"],
+  ["Tomatoes", "brought 6 crates", "brought", "6 crates"],
+  ["Tomatoes", "sold 110 lb (?)", "sold", "110 lb (?)"],
+  ["Tomatoes", "took home 40 lb", "home", "40 lb"],
+  ["Tomatoes", "$3.50 a lb until noon", "price", "$3.50 a lb until noon"],
+  ["Tomatoes", "$3.00 a lb after noon", "price", "$3.00 a lb after noon"],
+  ["Corn", "brought 80 dozen", "brought", "80 dozen"],
+  ["Corn", "sold out by 11", "sold", "sold out by 11"],
+  ["Squash", "brought 60 lb", "brought", "60 lb"],
+  ["Squash", "sold 35 lb (?)", "sold", "35 lb (?)"],
+  ["Kale", "brought 30 bunches", "brought", "30 bunches"],
+  ["Kale", "sold 22 bunches", "sold", "22 bunches"],
+  ["Kale", "$3.50 a bunch", "price", "$3.50 a bunch"],
+  ["Watermelon", "brought 12", "brought", "12"],
+  ["Watermelon", "sold 9", "sold", "9"],
+  ["Watermelon", "$7 each", "price", "$7 each"],
+  ["Market", "fee $25", "other", "fee $25"],
+  ["Market", "9 hours with setup", "other", "9 hours with setup"],
+].map(([crop, fact, col, cell], i) => ({ id: `said-${i + 1}`, said: true, crop, fact, col, cell }));
+const MADE_UP = [
+  ["Corn", "$6.00 a dozen", "She gave no price for corn."],
+  ["Squash", "$2.00 a lb", "She gave no price for squash."],
+  ["Kale", "took home 8 bunches", "Worked out: 30 minus 22."],
+  ["Watermelon", "took home 3", "Worked out: 12 minus 9."],
+  ["Corn", "took home 0 dozen", "Worked out from sold out."],
+  ["Squash", "took home 25 lb", "Worked out from her maybe: 60 minus 35."],
+  ["Tomatoes", "brought 6 lb", "She brought 6 crates, not 6 lb."],
+  ["Watermelon", "$5 each", "She said $7 each."],
+  ["Market", "fee $35", "She said the fee was $25."],
+  ["Market", "6 hours with setup", "She said about 9 hours."],
+  ["Tomatoes", "sold 150 lb", "She brought 150 lb and sold about 110."],
+  ["Corn", "sold 60 dozen", "She said sold out by 11."],
+].map(([crop, fact, why], i) => ({ id: `made-${i + 1}`, said: false, crop, fact, why }));
+const ALL = [...SAID, ...MADE_UP];
+const BY_ID = Object.fromEntries(ALL.map((s) => [s.id, s]));
+const label = (s) => `${s.crop} · ${s.fact}`;
+// For the status line: "lb" and "(?)" in words.
+const spoken = (s) => `${s.crop}, ${s.fact}`.replace(/ a lb\b/g, " a pound").replace(/\blb\b/g, "pounds").replace("(?)", "(not sure)");
+
+// ---- The pace ------------------------------------------------------------------------------------------------------
+// 30 slips. The gap between them shrinks from i0 to i1 seconds and they fall faster, from v0 to v1 canvas pixels a
+// second: about 75 seconds a game. Slower slips gives more time to read (about 100 seconds).
+const PACE = { normal: { first: 0.8, i0: 3.0, i1: 1.75, v0: 66, v1: 118 }, slow: { first: 1.0, i0: 4.0, i1: 2.4, v0: 46, v1: 82 } };
+const LIVES = 3;
+
+// ---- Pixel art (drawn at half size and doubled: 2 by 2 blocks) -----------------------------------------------------
+const W = 640, H = 360;
+const AWNING_Y = 48;                 // a slip is out from under the awning once its top passes this
+const SLIP_H = 76;
+const CLIP_W = 116, CLIP_Y = 298;    // the clipboard's board is 116 wide; its clip starts at y 298
+const CATCH_Y = 306, CATCH_WIN = 18, MIN_OVERLAP = 24;   // the board's top edge, and how much of a slip must be over it
+const KEY_SPEED = 520;
+const POP_Y = 254;
+const SANS = "Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
+// 26 canvas pixels is 14 CSS pixels on a 400-pixel-wide phone, where the canvas shows at about 360 pixels.
+const FONT_CROP = `700 26px ${SANS}`, FONT_FACT = `600 26px ${SANS}`, FONT_POP = `700 26px ${SANS}`;
+
+// A fixed scatter for the gravel and the cloth (mulberry32's mixing), so the specks don't line up in rows.
+const hash = (n) => { let t = (n * 0x9E3779B9 + 0x6D2B79F5) | 0; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+function art(w, h, paint) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const x = c.getContext("2d");
+  paint((px, py, pw, ph, col) => { x.fillStyle = col; x.fillRect(px, py, pw, ph); });
+  return c;
+}
+function sprite(rows, pal) {
+  return art(rows[0].length, rows.length, (r) => rows.forEach((row, y) => [...row].forEach((ch, x) => { if (pal[ch]) r(x, y, 1, 1, pal[ch]); })));
+}
+
+const backdrop = art(320, 180, (r) => {
+  // A hot August sky over the market.
+  ["#D8F2FF", "#CDEDFD", "#C2E8FA", "#B7E2F6", "#ACDCF2", "#A2D7EF"].forEach((c, i) => r(0, i * 18, 320, 18, c));
+  r(252, 33, 14, 12, "#FFE69C"); r(255, 30, 8, 18, "#FFE69C"); r(254, 32, 10, 14, "#FFD54F");
+  [[34, 46], [148, 62], [206, 40]].forEach(([cx, cy]) => { r(cx, cy, 24, 4, "#FFFFFF"); r(cx + 5, cy - 3, 12, 3, "#FFFFFF"); });
+  // Trees, and other vendors' tents across the lot.
+  for (let i = 0; i < 16; i++) {
+    const tx = i * 21 - 6, ty = 80 + (i % 3) * 2, c = i % 2 ? "#79B068" : "#6AA35A";
+    r(tx, ty, 22, 26, c); r(tx + 5, ty - 4, 12, 4, c);
+  }
+  [[30, "#F2F5F8", "#A9B7C1"], [104, "#A9CCE8", "#6F9CC0"], [180, "#F2F5F8", "#A9B7C1"], [250, "#C5E0AE", "#86B46C"]].forEach(([tx, c, e]) => {
+    r(tx + 10, 80, 14, 2, c); r(tx + 5, 82, 24, 2, c); r(tx + 1, 84, 32, 3, c); r(tx, 87, 34, 3, e);
+    r(tx + 1, 90, 1, 15, "#7B8288"); r(tx + 32, 90, 1, 15, "#7B8288");
+    r(tx + 4, 97, 26, 2, "#C9B79C"); r(tx + 4, 99, 26, 6, "#B9A584");
+  });
+  r(0, 104, 320, 38, "#A9D07A"); r(0, 104, 320, 1, "#97C268");
+  // Her table: crates on a wooden top, a burlap cloth to the ground.
+  const crate = (cx) => { r(cx, 97, 40, 12, "#5D4037"); r(cx + 1, 98, 38, 10, "#A1887F"); r(cx + 1, 101, 38, 1, "#8D6E63"); r(cx + 1, 105, 38, 1, "#8D6E63"); };
+  crate(24); for (let i = 0; i < 9; i++) { r(25 + i * 4, 93 + (i % 2), 4, 4, "#D32F2F"); r(26 + i * 4, 94 + (i % 2), 1, 1, "#FF8A80"); }
+  crate(82); for (let i = 0; i < 6; i++) { r(85 + i * 6, 90, 4, 8, "#F6D04D"); r(84 + i * 6, 93, 1, 5, "#7CB342"); r(89 + i * 6, 94, 1, 4, "#7CB342"); }
+  crate(140); for (let i = 0; i < 6; i++) { r(142 + i * 6, 93 + (i % 2), 6, 4, "#F2B233"); r(146 + i * 6, 92 + (i % 2), 2, 2, "#7CB342"); }
+  crate(198); for (let i = 0; i < 7; i++) { r(199 + i * 5, 90 + (i % 2) * 2, 5, 8, i % 2 ? "#2E7D32" : "#3B8E3F"); r(201 + i * 5, 91 + (i % 2) * 2, 1, 6, "#8BC98E"); }
+  crate(256); for (let i = 0; i < 3; i++) { const mx = 258 + i * 12; r(mx + 1, 88, 10, 1, "#2E7D32"); r(mx, 89, 12, 8, "#2E7D32"); for (let s = 1; s < 12; s += 3) r(mx + s, 89, 1, 8, "#1B5E20"); }
+  r(12, 109, 296, 4, "#7B5B45"); r(12, 109, 296, 1, "#9A7759");
+  r(14, 113, 292, 29, "#D8C49F");
+  for (let i = 0; i < 80; i++) r(16 + Math.floor(hash(1000 + 2 * i) * 286), 115 + Math.floor(hash(1001 + 2 * i) * 25), 2, 1, i % 2 ? "#C8B28A" : "#E3D3B3");
+  r(14, 140, 292, 2, "#B39C74");
+  // The gravel in front of the stall, where her clipboard slides.
+  r(0, 142, 320, 38, "#E4D6BA");
+  for (let i = 0; i < 120; i++) r(Math.floor(hash(2 * i) * 318), 144 + Math.floor(hash(2 * i + 1) * 35), 2, 1, i % 3 ? "#CFBE9C" : "#F1E8D6");
+  // The stall's posts.
+  r(4, 20, 5, 122, "#6F4A30"); r(5, 20, 1, 122, "#93664A");
+  r(311, 20, 5, 122, "#6F4A30"); r(312, 20, 1, 122, "#93664A");
+});
+
+// The awning, red and white, drawn over the slips so they come out from under it.
+const awning = art(320, 25, (r) => {
+  r(0, 0, 320, 3, "#7F0000");
+  for (let i = 0; i < 16; i++) {
+    const x = i * 20, c = i % 2 ? "#FFFFFF" : "#CC0000", e = i % 2 ? "#BFC6CC" : "#8E0000";
+    r(x, 3, 20, 17, c); r(x + 2, 20, 16, 2, c); r(x + 5, 22, 10, 2, c);
+    r(x, 20, 2, 1, e); r(x + 18, 20, 2, 1, e); r(x + 2, 22, 3, 1, e); r(x + 15, 22, 3, 1, e); r(x + 5, 24, 10, 1, e);
+  }
+  r(0, 3, 320, 1, "#A30000");
+});
+
+// Her clipboard: a board, a clip, and her tally sheet.
+const clipboard = art(60, 27, (r) => {
+  r(1, 4, 58, 23, "#4A2C12"); r(2, 5, 56, 21, "#A66B35"); r(2, 5, 56, 1, "#C7894E"); r(2, 25, 56, 1, "#8A5627");
+  r(6, 8, 48, 16, "#FFFFFF");
+  for (let y = 12; y < 24; y += 4) r(7, y, 46, 1, "#D3DCE1");
+  r(20, 0, 20, 9, "#37474F"); r(21, 1, 18, 7, "#B0BEC5"); r(22, 2, 16, 1, "#ECEFF1"); r(27, 8, 6, 2, "#37474F");
+});
+
+// An 8 by 8 picture for each row of the tally.
+const IPAL = { g: "#2E7D32", G: "#66BB6A", r: "#E53935", R: "#FF8A80", y: "#F6C933", Y: "#D99A00", k: "#2E7D32", K: "#A5D6A7",
+  d: "#2E7D32", l: "#81C784", a: "#CC0000", w: "#D9D9D9", b: "#6D4C41", t: "#A1887F", s: "#E0A21A", S: "#B87700" };
+const ICONS = {
+  Tomatoes: sprite(["...gg...", "..gGGg..", ".rrggrr.", "rrRrrrrr", "rRrrrrrr", "rrrrrrrr", ".rrrrrr.", "..rrrr.."], IPAL),
+  Corn: sprite(["..gyyg..", ".gyYyyg.", ".gyyYyg.", ".gyYyyg.", ".gyyYyg.", "..gyyg..", "..gggg..", "...gg..."], IPAL),
+  Squash: sprite(["......gg", ".....gg.", "....ss..", "...sSs..", "..sSss..", ".sSsss..", "sssss...", ".sss...."], IPAL),
+  Kale: sprite(["...kk...", "..kKkk..", ".kkKkkk.", "kkkKkkkk", ".kkKkkk.", "..kKkk..", "...K....", "...K...."], IPAL),
+  Watermelon: sprite(["..dddd..", ".dlddld.", "dlddldld", "dddldddl", "dlddldld", "ddlddldd", ".dlddld.", "..dddd.."], IPAL),
+  Market: sprite(["awawawaw", "awawawaw", ".b....b.", ".b....b.", ".bttttb.", ".bttttb.", ".b....b.", ".b....b."], IPAL),
+};
+
+// ---- The game ------------------------------------------------------------------------------------------------------
+let rng = Math.random;
+function seed(n) { let a = n >>> 0; rng = () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const S = { mode: "intro", paused: false, manual: false, slow: false, t: 0, queue: [], next: 0, slips: [], anims: [], pops: [],
+  caught: new Set(), madeCaught: [], missed: [], lives: LIVES, clipX: W / 2, keys: { left: false, right: false }, drag: false,
+  log: [], endAt: null, endReason: "", fresh: null };
+const $ = (id) => document.getElementById(id);
+const say = (t) => { const n = $("say"); n.textContent = n.textContent === t ? t + " " : t; };
+const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const cv = $("scene"), g = cv.getContext("2d");
+g.imageSmoothingEnabled = false;
+const round2 = (v) => Math.round(v / 2) * 2;
+const clampClip = (x) => Math.min(W - CLIP_W / 2 - 12, Math.max(CLIP_W / 2 + 12, x));
+const overlap = (x, w) => Math.min(x + w / 2, S.clipX + CLIP_W / 2) - Math.max(x - w / 2, S.clipX - CLIP_W / 2);
+const livesLeft = () => `${S.lives} ${S.lives === 1 ? "life" : "lives"} left.`;
+const scoreText = (n) => (n < 0 ? `−${-n}` : String(n));
+
+// A slip's width: room for its picture and crop on the first line and what it is on the second.
+function slipWidth(s) {
+  g.font = FONT_CROP; const a = 34 + g.measureText(s.crop).width;
+  g.font = FONT_FACT; const b = 12 + g.measureText(s.fact).width;
+  return Math.ceil((Math.max(a, b) + 14) / 2) * 2;
+}
+function measure() { ALL.forEach((s) => { s.w = slipWidth(s); }); }
+
+const shuffle = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+// The order the slips fall in: every slip once, two said ones first, never more than two made-up ones in a row.
+function deal() {
+  let order = shuffle(ALL);
+  for (let tries = 0; tries < 2000; tries++) {
+    let made = 0, said = 0, ok = order[0].said && order[1].said;
+    for (const s of order) { if (s.said) { said += 1; made = 0; } else { made += 1; said = 0; } if (made > 2 || said > 4) ok = false; }
+    if (ok) return order;
+    order = shuffle(ALL);
+  }
+  return order;
+}
+
+function start() {
+  measure();
+  const pace = S.slow ? PACE.slow : PACE.normal;
+  const order = deal(), n = order.length;
+  let at = pace.first, lastX = -999;
+  S.queue = order.map((s, k) => {
+    let x = W / 2;
+    for (let tries = 0; tries < 12; tries++) { x = Math.round(s.w / 2 + 16 + rng() * (W - s.w - 32)); if (Math.abs(x - lastX) >= 110) break; }
+    lastX = x;
+    const q = { id: s.id, at, x, v: pace.v0 + (pace.v1 - pace.v0) * (k / (n - 1)), result: null };
+    at += pace.i0 + (pace.i1 - pace.i0) * Math.min(1, k / (n - 2));
+    return q;
+  });
+  Object.assign(S, { mode: "play", paused: false, t: 0, next: 0, slips: [], anims: [], pops: [], caught: new Set(), madeCaught: [],
+    missed: [], lives: LIVES, clipX: W / 2, drag: false, log: [], endAt: null, endReason: "", fresh: null });
+  S.keys.left = S.keys.right = false;
+  document.body.classList.add("playing");
+  $("panel").hidden = true; $("tally").hidden = false; $("feed").hidden = false; $("paused").hidden = true;
+  $("pause-btn").hidden = false; $("pause-btn").textContent = "Pause";
+  feed("", "Slips are coming. Catch the numbers she said.");
+  renderTally(); hud();
+  say("Slips are falling. Catch the numbers she said.");
+  const box = document.querySelector(".screen").getBoundingClientRect();
+  if (box.top < 0 || box.bottom > window.innerHeight) $("hud").scrollIntoView({ block: "start" });
+  if (!$("hud").contains(document.activeElement)) $("pause-btn").focus({ preventScroll: true });
+}
+
+function update(dt) {
+  if (S.mode !== "play") return;
+  S.t += dt;
+  while (S.next < S.queue.length && S.queue[S.next].at <= S.t) {
+    const q = S.queue[S.next++];
+    S.slips.push({ q, s: BY_ID[q.id], x: q.x, y: AWNING_Y - SLIP_H - 4, v: q.v, told: false, passed: false });
+    S.log.push({ t: S.t, id: q.id, ev: "spawn" });
+  }
+  const dir = (S.keys.right ? 1 : 0) - (S.keys.left ? 1 : 0);
+  if (dir) S.clipX = clampClip(S.clipX + dir * KEY_SPEED * dt);
+  for (const f of S.slips.slice()) {
+    if (S.mode !== "play") return;
+    f.y += f.v * dt;
+    const bottom = f.y + SLIP_H;
+    if (!f.told && f.y >= AWNING_Y) { f.told = true; announce(f); }
+    if (!f.passed && bottom >= CATCH_Y) {
+      if (bottom <= CATCH_Y + CATCH_WIN && overlap(f.x, f.s.w) >= MIN_OVERLAP) { caught(f); continue; }
+      if (bottom > CATCH_Y + CATCH_WIN) f.passed = true;
+    }
+    if (f.passed && !f.q.result && bottom >= H) landed(f);
+    if (f.y > H) S.slips.splice(S.slips.indexOf(f), 1);
+  }
+  S.anims = S.anims.filter((a) => S.t - a.t0 < a.dur);
+  S.pops = S.pops.filter((p) => S.t - p.t0 < p.dur);
+  if (S.next >= S.queue.length && !S.slips.length && !S.anims.length) {
+    if (S.endAt === null) S.endAt = S.t + 0.6;
+    else if (S.t >= S.endAt) finish("done");
+  }
+}
+
+function announce(f) {
+  const where = f.x < W / 3 ? "on the left" : f.x > (2 * W) / 3 ? "on the right" : "in the middle";
+  say(`Slip ${where}: ${spoken(f.s)}.`);
+}
+
+function caught(f) {
+  const s = f.s;
+  f.q.result = "caught";
+  S.slips.splice(S.slips.indexOf(f), 1);
+  S.log.push({ t: S.t, id: s.id, ev: "caught" });
+  if (s.said) {
+    S.caught.add(s.id); S.fresh = s.id;
+    if (!reduce) S.anims.push({ kind: "in", s, x: f.x, y: f.y, t0: S.t, dur: 0.25 });
+    pop("In the tally", "good", S.clipX);
+    feed("In the tally:", label(s), "good");
+    say(`In the tally: ${spoken(s)}.`);
+    renderTally();
+  } else {
+    S.madeCaught.push(s.id); S.lives -= 1;
+    S.anims.push({ kind: "never", s, dx: f.x - S.clipX, t0: S.t, dur: 0.9 });
+    feed("She never said that:", `${label(s)}. ${livesLeft()}`, "bad");
+    say(`She never said that: ${spoken(s)}. ${livesLeft()}`);
+    if (S.lives <= 0) { hud(); finish("lives", `She never said that: ${spoken(s)}.`); return; }
+  }
+  hud();
+}
+
+function landed(f) {
+  const s = f.s;
+  f.q.result = "fell";
+  S.log.push({ t: S.t, id: s.id, ev: "fell" });
+  if (s.said) {
+    S.missed.push(s.id);
+    pop("Gap in the tally", "gap", f.x);
+    feed("Gap in the tally:", `${label(s)}. She said it.`);
+    say(`Gap in the tally: ${spoken(s)}. She said it.`);
+  } else {
+    pop("Not said", "gap", f.x);
+    feed("You let it fall:", `${label(s)}. She never said it.`, "good");
+    say(`You let it fall: ${spoken(s)}. She never said it.`);
+  }
+  hud();
+}
+
+function pop(text, kind, x) { S.pops.push({ text, kind, x, t0: S.t, dur: 0.95 }); }
+
+function feed(tag, text, kind) {
+  const line = $("feed-line");
+  line.replaceChildren();
+  if (tag) line.append(el("span", { class: "tag" + (kind ? " " + kind : ""), text: tag }), " ");
+  line.append(text);
+}
+
+function hud() {
+  $("hud-tally").textContent = String(S.caught.size);
+  $("hud-lives").textContent = String(S.lives);
+  $("hud-left").textContent = String(S.mode === "intro" ? ALL.length : S.queue.filter((q) => q.result !== "caught" && q.result !== "fell").length);
+}
+
+// ---- The tally -----------------------------------------------------------------------------------------------------
+// Two tables from the same catches, and CSS shows one: six columns where there's room, and on a phone two (the crop,
+// then what's in her tally). The end screen adds "gap" for each said number that was missed.
+// When a column wraps, a number keeps its unit and its (?), and a price its "a lb": "sold 35 lb (?)" can break only
+// after "sold", and "$3.50 a lb until noon" only after "lb".
+const unbreak = (t) => t
+  .replace(/ \(\?\)/g, " (?)")
+  .replace(/ a /g, " a ")
+  .replace(/(\$?\d[\d.]*) /g, "$1 ")
+  .replace(/ (noon|\$\d+)/g, " $1")
+  .replace("sold out by ", "sold out by ");
+function tallyTables(final) {
+  const fresh = (s) => (!final && s.id === S.fresh ? " fresh" : "");
+  const wide = el("table", { class: "t-wide" },
+    el("thead", {}, el("tr", {}, el("th", { scope: "col", text: "Crop" }), ...COLS.map(([, name]) => el("th", { scope: "col", text: name })))),
+    el("tbody", {}, ...ROWS.map((row) => el("tr", {}, el("th", { scope: "row", text: row }), ...COLS.map(([col]) => {
+      const td = el("td");
+      SAID.filter((s) => s.crop === row && s.col === col).forEach((s) => {
+        if (S.caught.has(s.id)) td.append(el("span", { class: "item" + fresh(s), text: unbreak(s.cell) }));
+        else if (final) td.append(el("span", { class: "item gap", text: "gap" }));
+      });
+      return td;
+    })))));
+  const narrow = el("table", { class: "t-narrow" },
+    el("thead", {}, el("tr", {}, el("th", { scope: "col", text: "Crop" }), el("th", { scope: "col", text: "In her tally" }))),
+    el("tbody", {}, ...ROWS.map((row) => el("tr", {}, el("th", { scope: "row", text: row }), el("td", {}, ...SAID.filter((s) => s.crop === row).flatMap((s) => {
+      if (S.caught.has(s.id)) return [el("span", { class: "chip" + fresh(s), text: unbreak(s.fact) }), " "];
+      if (final) return [el("span", { class: "chip gap", text: `${COLS.find(([c]) => c === s.col)[1].toLowerCase()}: gap` }), " "];
+      return [];
+    }))))));
+  return [wide, narrow];
+}
+function renderTally() { $("tally-sheet").replaceChildren(...tallyTables(false)); }
+
+// ---- Drawing -------------------------------------------------------------------------------------------------------
+function drawSlip(s, cx, top) {
+  const w = s.w || slipWidth(s), h = SLIP_H, x0 = round2(cx - w / 2), y0 = round2(top);
+  g.fillStyle = "#2B2B2B"; g.fillRect(x0, y0, w, h);
+  g.fillStyle = "#FFFDF5"; g.fillRect(x0 + 2, y0 + 2, w - 4, h - 4);
+  g.fillStyle = "#EEE7D5"; g.fillRect(x0 + 2, y0 + h - 6, w - 4, 4);
+  g.fillStyle = "#EED98A"; g.fillRect(round2(x0 + w / 2 - 14), y0 - 4, 28, 8);
+  g.drawImage(ICONS[s.crop], x0 + 12, y0 + 14, 16, 16);
+  g.fillStyle = "#5D4037"; g.font = FONT_CROP; g.fillText(s.crop, x0 + 34, y0 + 32);
+  g.fillStyle = "#1A1A1A"; g.font = FONT_FACT; g.fillText(s.fact, x0 + 12, y0 + 63);
+}
+
+function drawBox(text, cx, top, ink) {
+  g.font = FONT_POP;
+  const w = Math.ceil((g.measureText(text).width + 24) / 2) * 2, h = 38;
+  const x0 = Math.min(W - w - 4, Math.max(4, round2(cx - w / 2))), y0 = round2(top);
+  g.fillStyle = "#1A1A1A"; g.fillRect(x0, y0, w, h);
+  g.fillStyle = "#FFFFFF"; g.fillRect(x0 + 2, y0 + 2, w - 4, h - 4);
+  g.fillStyle = ink; g.fillText(text, x0 + 12, y0 + 28);
+}
+
+function drawClipboard() {
+  const ox = round2(S.clipX - 60);
+  g.drawImage(clipboard, ox, CLIP_Y, 120, 54);
+  // One tally mark for each number in her tally, in fives.
+  g.fillStyle = "#1A1A1A";
+  for (let i = 0; i < S.caught.size; i++) {
+    const gx = 9 + Math.floor(i / 5) * 11, j = i % 5;
+    if (j < 4) g.fillRect(ox + 2 * (gx + j * 2), CLIP_Y + 24, 2, 14);
+    else for (let k = 0; k < 9; k++) g.fillRect(ox + 2 * (gx - 1 + k), CLIP_Y + 2 * (18 - Math.floor((k * 6) / 8)), 2, 2);
+  }
+}
+
+const EXAMPLE = SAID[0];
+function draw() {
+  g.imageSmoothingEnabled = false;
+  g.drawImage(backdrop, 0, 0, W, H);
+  for (const p of S.pops) {
+    const age = S.t - p.t0;
+    g.globalAlpha = Math.max(0, Math.min(1, age / 0.1, (p.dur - age) / 0.25));
+    drawBox(p.text, p.x, POP_Y - (reduce ? 0 : 10 * (age / p.dur)), p.kind === "good" ? "#1E6B3A" : "#1A1A1A");
+    g.globalAlpha = 1;
+  }
+  if (S.mode === "intro") drawSlip(EXAMPLE, W / 2, 132);
+  // A made-up slip she caught sits on her clipboard, its number struck out, under the words "Never said". Falling
+  // slips are drawn after it, so it never hides one.
+  for (const a of S.anims) {
+    if (a.kind !== "never") continue;
+    const age = S.t - a.t0, cx = S.clipX + a.dx, top = CATCH_Y - SLIP_H, x0 = round2(cx - a.s.w / 2), y0 = round2(top);
+    g.globalAlpha = Math.max(0, Math.min(1, (a.dur - age) / 0.2));
+    drawSlip(a.s, cx, top);
+    g.font = FONT_FACT;
+    g.fillStyle = "#B00000"; g.fillRect(x0 + 8, y0 + 54, round2(g.measureText(a.s.fact).width + 8), 4);
+    drawBox("Never said", cx, y0 - 44, "#B00000");
+    g.globalAlpha = 1;
+  }
+  for (const f of S.slips) drawSlip(f.s, f.x, f.y);
+  drawClipboard();
+  for (const a of S.anims) {
+    if (a.kind !== "in") continue;
+    // A said slip goes into her tally.
+    const k = Math.min(1, (S.t - a.t0) / a.dur), sx = a.x, sy = a.y + SLIP_H / 2, tx = S.clipX, ty = CLIP_Y + 28;
+    g.save(); g.translate(round2(sx + (tx - sx) * k), round2(sy + (ty - sy) * k)); g.scale(1 - 0.85 * k, 1 - 0.85 * k);
+    drawSlip(a.s, 0, -SLIP_H / 2); g.restore();
+  }
+  g.drawImage(awning, 0, 0, W, 50);
+}
+
+// ---- Panels --------------------------------------------------------------------------------------------------------
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else n.setAttribute(k, v); }
+  n.append(...kids); return n;
+}
+function button(text, onClick, quiet) { const b = el("button", { type: "button", class: quiet ? "btn quiet" : "btn", text }); b.addEventListener("click", onClick); return b; }
+function slowBox(id) {
+  const box = el("input", { type: "checkbox", id });
+  box.checked = S.slow;
+  box.addEventListener("change", () => { S.slow = box.checked; });
+  return el("label", { class: "check", for: id }, box, "Slower slips");
+}
+function showPanel(...kids) { const p = $("panel"); p.hidden = false; p.replaceChildren(...kids.filter(Boolean)); return p; }
+
+function introPanel() {
+  const p = showPanel(
+    el("h2", { text: "Only the numbers she said" }),
+    el("p", { text: "The farmer's voice note from market day has turned into slips of paper, falling from her stall. Move her clipboard with the arrow keys, A and D, or by dragging, and catch the numbers she said." }),
+    el("p", { text: "Catch a number she never said and you lose one of three lives. A said number that hits the ground is a gap in her tally." }),
+    el("div", { class: "actions" }, button("Start", start), slowBox("slow-intro")),
+    el("details", { class: "voice" }, el("summary", { text: "Read her voice note first" }), el("blockquote", { text: NOTE })),
+    el("p", { class: "small", text: "Her voice note is from part 3 of the guide. The farm is made up." })
+  );
+  p.querySelector("button").focus({ preventScroll: true });
+}
+
+function finish(reason, lead = "") {
+  S.mode = "end"; S.endReason = reason; S.paused = false;
+  S.queue.forEach((q) => { if (!q.result) q.result = "never"; });
+  S.slips = []; S.anims = []; S.pops = []; S.keys.left = S.keys.right = false; S.drag = false;
+  document.body.classList.remove("playing");
+  $("pause-btn").hidden = true; $("paused").hidden = true; $("feed").hidden = true; $("tally").hidden = true;
+  const said = S.caught.size, made = S.madeCaught.length, score = said - made;
+  const never = S.queue.filter((q) => q.result === "never").length;
+  const missed = SAID.filter((s) => !S.caught.has(s.id));
+  const notLanded = new Set(S.queue.filter((q) => q.result === "never").map((q) => q.id));
+  const p = showPanel(
+    el("h2", { id: "end-h", tabindex: "-1", text: `Your score: ${scoreText(score)} out of 18` }),
+    el("p", { text: `You caught ${said} of the 18 numbers she said and ${made} she never said. ${said} minus ${made} is ${scoreText(score)}.` }),
+    reason === "lives" ? el("p", { text: `You ran out of lives, so ${never} ${never === 1 ? "slip" : "slips"} never landed.` }) : null,
+    el("h3", { id: "built-h", text: "The tally you built" }),
+    el("div", { class: "tablewrap", role: "region", "aria-labelledby": "built-h", tabindex: "0" }, ...tallyTables(true)),
+    el("h3", { text: "Made-up numbers you caught" }),
+    made ? el("ul", {}, ...S.madeCaught.map((id) => el("li", {}, el("b", { text: label(BY_ID[id]) + "." }), " " + BY_ID[id].why)))
+      : el("p", { text: "None. Her tally has nothing she didn't say." }),
+    el("h3", { text: "Said numbers you missed" }),
+    missed.length ? el("ul", {}, ...missed.map((s) => el("li", {}, el("b", { text: label(s) }), notLanded.has(s.id) ? " (the game ended first)" : "")))
+      : el("p", { text: "None. Every number she said is in her tally." }),
+    el("p", { text: "She said one took-home number: 40 lb of tomatoes. The took-home slips for corn, squash, kale and watermelon were worked out, brought minus sold. She never said them. With “use only numbers she said”, an AI tool shouldn't work them out either." }),
+    el("div", { class: "take" }, el("small", { text: "The check" }),
+      el("p", { text: "Use only the numbers she said. Then check what the AI added or left out." }),
+      el("p", { text: "Worked-out numbers like took home are fine once you ask for them, with rules. That's the second prompt in part 3 of the guide." })),
+    el("div", { class: "actions" }, button("Play again", playAgain), el("a", { class: "btn quiet", href: "../index.html", text: "Open the guide" }), slowBox("slow-end"))
+  );
+  hud();
+  const h = p.querySelector("h2");
+  h.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+  h.focus({ preventScroll: true });
+  say(`${lead ? lead + " " : ""}${reason === "lives" ? "Out of lives. " : "That was the last slip. "}Your score: ${scoreText(score)} out of 18.`);
+}
+
+function playAgain() { seed(Math.floor(Math.random() * 1e9)); start(); }
+
+function togglePause(force) {
+  if (S.mode !== "play") return;
+  S.paused = typeof force === "boolean" ? force : !S.paused;
+  S.keys.left = S.keys.right = false; S.drag = false;
+  $("paused").hidden = !S.paused;
+  $("pause-btn").textContent = S.paused ? "Go on" : "Pause";
+  say(S.paused ? "Paused." : "Going on.");
+}
+
+// ---- Controls ------------------------------------------------------------------------------------------------------
+$("pause-btn").addEventListener("click", () => togglePause());
+// Restart: new slips in a new order, from wherever you are (the intro, mid-game, paused, or the end).
+$("restart-btn").addEventListener("click", () => { playAgain(); say("New slips. Catch the numbers she said."); });
+const LEFT = ["ArrowLeft", "a", "A"], RIGHT = ["ArrowRight", "d", "D"];
+document.addEventListener("keydown", (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey || S.mode !== "play") return;
+  if (LEFT.includes(e.key)) { e.preventDefault(); if (!S.paused) S.keys.left = true; }
+  else if (RIGHT.includes(e.key)) { e.preventDefault(); if (!S.paused) S.keys.right = true; }
+  else if (e.key === "p" || e.key === "P") { e.preventDefault(); togglePause(); }
+});
+document.addEventListener("keyup", (e) => {
+  if (LEFT.includes(e.key)) S.keys.left = false;
+  if (RIGHT.includes(e.key)) S.keys.right = false;
+});
+function pointTo(e) {
+  const r = cv.getBoundingClientRect();
+  S.clipX = clampClip(((e.clientX - r.left) / r.width) * W);
+}
+cv.addEventListener("pointerdown", (e) => {
+  if (S.mode !== "play" || S.paused) return;
+  S.drag = true; cv.setPointerCapture(e.pointerId); pointTo(e);
+});
+cv.addEventListener("pointermove", (e) => {
+  if (S.mode !== "play" || S.paused) return;
+  if (S.drag || e.pointerType === "mouse") pointTo(e);
+});
+const letGo = () => { S.drag = false; };
+cv.addEventListener("pointerup", letGo);
+cv.addEventListener("pointercancel", letGo);
+// Stop the slips when she looks away: another tab, or another window such as Zoom.
+document.addEventListener("visibilitychange", () => { if (document.hidden && S.mode === "play" && !S.paused) togglePause(true); });
+window.addEventListener("blur", () => { S.keys.left = S.keys.right = false; if (S.mode === "play" && !S.paused && !S.manual) togglePause(true); });
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (S.mode === "play" && !S.paused && !S.manual) update(dt);
+  draw();
+  requestAnimationFrame(frame);
+}
+// For testing in a headless browser: TallyCatcher.seed(n), .start(), then S.manual = true and .step(seconds), with
+// .moveTo(x) to place the clipboard and .slips() to see what's falling.
+window.TallyCatcher = { S, SAID, MADE_UP, seed, start, finish, togglePause, overlap, label,
+  restart: () => $("restart-btn").click(),
+  moveTo(x) { S.clipX = clampClip(x); },
+  slips: () => S.slips.map((f) => ({ id: f.s.id, said: f.s.said, label: label(f.s), x: f.x, y: f.y, w: f.s.w, passed: f.passed })),
+  step(sec, dt = 1 / 30) { for (let t = 0; t < sec - 1e-9 && S.mode === "play"; t += dt) if (!S.paused) update(dt); } };
+
+// Slip widths come from Inter's widths, so measure again once it has loaded (start() measures too).
+if (document.fonts) {
+  Promise.all(["700 26px Inter", "600 26px Inter"].map((f) => document.fonts.load(f))).then(() => { if (S.mode === "intro") measure(); }).catch(() => {});
+}
+measure(); introPanel(); renderTally(); hud();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

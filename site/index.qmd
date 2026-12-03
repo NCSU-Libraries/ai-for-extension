@@ -33,13 +33,13 @@ an answer, in four parts. Three of them you'll try yourself, with your own AI to
 ```{=html}
 <ol class="roadmap" aria-label="The hour in four parts">
   <li><a href="#sec-budget"><span class="road-n">1</span><i class="bi bi-calculator" aria-hidden="true"></i>
-    <strong>Budget a crop</strong><span class="road-meta">About 12 minutes · you try it</span></a></li>
+    <strong>Budget a crop</strong><span class="road-meta">About 15 minutes · you try it</span></a></li>
   <li><a href="#sec-garden"><span class="road-n">2</span><i class="bi bi-flower1" aria-hidden="true"></i>
     <strong>Plan a garden</strong><span class="road-meta">About 12 minutes · you try it</span></a></li>
   <li><a href="#sec-notes"><span class="road-n">3</span><i class="bi bi-mic" aria-hidden="true"></i>
     <strong>From notes to records</strong><span class="road-meta">About 8 minutes · you try it</span></a></li>
   <li><a href="#sec-long"><span class="road-n">4</span><i class="bi bi-graph-up-arrow" aria-hidden="true"></i>
-    <strong>Records in the long run</strong><span class="road-meta">About 13 minutes · we show it</span></a></li>
+    <strong>Records in the long run</strong><span class="road-meta">About 15 minutes · we show it</span></a></li>
 </ol>
 ```
 
@@ -214,6 +214,26 @@ best use is a first draft, and a list of the questions to ask.
 An AI tool can name a report that doesn't exist, or a real one that doesn't say what it claims. Open the source
 before you repeat the number.
 :::
+
+## Find published budgets with deep research {#sec-budget-research}
+
+Checking a budget needs a published one to check it against. Finding those is a job you can hand to an AI tool. Deep
+research (in Gemini and ChatGPT; Research in Claude) takes a question, searches many pages on its own, and writes a
+report with links. It's the agentic AI from Kristy's part of the workshop: you hand over a task, and the tool takes
+the steps. A report can take 10 minutes or more, so we started ours before the session. Not every account has deep
+research, and some limit how often you can use it.
+
+::: {.prompt}
+```default
+I'm an Extension agent in Delaware. Find published enterprise budgets for small-scale, fresh-market vegetables that a Delaware grower could use: tomatoes, sweet corn, summer squash, kale, sweet potatoes and watermelon. Look for Cooperative Extension sources from Delaware first, then Maryland, New Jersey, Pennsylvania, Virginia and North Carolina. For each budget, give the publisher, the title, the year, the crop, the scale it assumes (acres or square feet), and a link that opens the budget itself. Say which budgets are older than 2018. End with a table, and list what you couldn't find.
+```
+:::
+
+Check the report before you use it.
+
+1. **Open two of its links.** Does each one open the budget itself, not a search page or a home page?
+2. **Check the year.** Is it the year the budget gives? An older budget has older prices.
+3. **Look for one you know.** Did it find UD's 2026 small-scale tomato budget, the one [in the table above](#sec-budget-check)?
 
 # Plan a garden with AI {#sec-garden}
 

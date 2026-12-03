@@ -1,64 +1,57 @@
 ---
-title: "The farmer's question"
-subtitle: "A podcast about the data hour, in under three minutes"
+title: "Make a podcast of this guide"
+subtitle: "A long audio overview with NotebookLM, to listen to before you teach this"
 toc: false
 number-sections: false
 ---
 
-<!-- The transcript below is written from instructor/podcast/script.md, the script the audio was voiced from. After
-re-voicing, copy the new MP3 to site/podcast/ and rewrite this page from the script the same way. -->
+NotebookLM can turn this guide and its sources into a conversation between two AI hosts. A long one, 15 minutes or
+more, is a good way to go over the hour on a drive to a farm visit. It's an AI output, so you check it the way the
+guide checks everything else.
 
-```{=html}
-<figure class="pod">
-<audio controls preload="metadata" src="podcast/the-farmers-question.mp3" style="width:100%" aria-describedby="pod-cap"></audio>
-<figcaption id="pod-cap" class="fig-caption">2 min 27 s. Two hosts walk through the hour: one made-up farmer, her question, and what three seasons of records did for her.</figcaption>
-</figure>
+## Make it {.unnumbered}
+
+1. Open [NotebookLM](https://notebooklm.google.com) with an account you may use for work. Everything below is public,
+   so it's safe to add.
+2. Make a new notebook, and add these sources (Add source, then Website, one link at a time):
+   - this guide: <https://ncsu-libraries.github.io/ai-for-extension/>
+   - UD's [*Plasticulture Tomatoes*](https://www.udel.edu/content/dam/udelImages/canr/pdfs/extension/factsheets/Plasticulture-Tomatoes-a.pdf),
+     with the small-scale tomato budget
+   - UD's [*Creating and Using Enterprise Budgets*](https://udel.edu/academics/colleges/canr/cooperative-extension/fact-sheets/creating-and-using-enterprise-budgets)
+     (FM-242)
+   - UD's [*Planning a Vegetable Garden*](https://www.udel.edu/academics/colleges/canr/cooperative-extension/fact-sheets/planning-a-vegetable-garden/)
+   - UD's [*Timing Spring Vegetable Planting with a Changing Climate*](https://www.udel.edu/academics/colleges/canr/news/2022/march/spring-vegetable-planting-changing-climate/)
+     (2022)
+3. In the Studio panel, open Audio Overview's **Customize**. If it offers a format and a length, pick the in-depth
+   format and the longest length. Paste the text below.
+4. Generate it. A long one takes several minutes, and you can keep working.
+5. Check it before anyone else hears it.
+
+::: {.prompt}
+```default
+For Extension staff in Delaware who will teach this to farmers and gardeners. Go through the guide's four parts in order: budgeting a crop and checking it against UD's small-scale tomato budget; planning a garden and checking the frost date; turning a voice note into records; and what three seasons of simple records changed for one made-up farmer. For each part, explain the prompt, what to check in the answer and why, and what the AI tools got wrong in the guide's runs. Spend the most time on records: the three habits, and why only a market tally tells a farmer what her market buys. Say clearly that the farm is made up. Quote UD's numbers exactly as the sources give them. Plain and warm, no hype.
 ```
-
-This podcast is made with AI. The script was drafted with an AI tool and checked against the guide, and the two voices
-come from an open AI speech model, Kokoro, run on a laptop. The farm is made up, and every number in it is in
-[the guide](index.html).
-
-::: {.callout-note collapse="true" icon=false}
-## Transcript
-
-**Host 1:** Farmers ask Extension staff a fair question. "You tell me to collect data, but how is it helping me in the long run?"
-
-**Host 2:** In the data hour, we answer it with one farmer. She's made up, but her numbers sit in the range of real published sources.
-
-**Host 1:** She has five acres in Kent County, Delaware. Sandy loam, a drip line over about an acre, one weekly farmers market, and ten thousand dollars to start. She works alone.
-
-**Host 2:** Before her first season, she asks an AI tool for a budget. A thousand square feet of tomatoes.
-
-**Host 1:** And it gives her one, fast. A clean table, a break-even price, three risks.
-
-**Host 2:** Here's the thing. The University of Delaware publishes a budget for that exact plot. And UD's budget ends five hundred and fifty-one dollars in the red. That's with her two hundred and twenty-five hours counted at zero.
-
-**Host 1:** So which one is right?
-
-**Host 2:** Neither, exactly. A published budget is someone's typical farm. UD says so itself: published budgets are only a general guideline.
-
-**Host 1:** And an AI's budget is even more general. Every difference between the two is an assumption you can name. How much sells. At what price. Whether her time counts.
-
-**Host 2:** So where does she get numbers that are hers?
-
-**Host 1:** From records. Three simple ones. At every market, what she brought, what sold, and what came home. One week of field hours each month. And her receipts.
-
-**Host 2:** Writing things down after a long market day is the part that doesn't happen, though.
-
-**Host 1:** So she talks into her phone on the way home, and an AI tool turns the note into rows. With one rule: use only the numbers she said.
-
-**Host 2:** And after three seasons?
-
-**Host 1:** In season one, she had about nine thousand dollars left after crop costs. In season three, about seventeen thousand seven hundred, on fewer acres. Her July went from a hundred and seventy-four field hours to ninety-seven.
-
-**Host 2:** And what didn't sell at market went from almost half to about a fifth.
-
-**Host 1:** Her records told her something no budget could. Her market, not her land, is the limit.
-
-**Host 2:** So what would you tell her next?
-
-**Host 1:** That's where the hour ends, and where your farmers start. Bring an AI tool you're allowed to use for work. Everything we paste is made up.
-
-**Host 2:** The voices you just heard are made by AI, and the farm is made up. Every number is in the guide, so check them.
 :::
+
+If the box says the text is too long, drop its last two sentences.
+
+## Check it before you share it {.unnumbered}
+
+Listen once with the guide open.
+
+- **Does it say the farm is made up?** If it ever talks about her as a real person, don't share it.
+- **Every number it says.** UD's tomato budget: 480 pounds sold, $551 in the red, her 225 hours counted at $0,
+  break-even $3.95 a pound. Dover: a 1 in 10 chance of a freeze after April 11, and tender plants out from May 10. Her
+  records: $9,065 to $17,673 left after crop costs. The best plan for season 4: $17,724 on 1.2 acres. Anything else is
+  the hosts' own: find it in the guide, or treat it as their guess.
+- **Does it call the planner AI?** It's arithmetic. The hosts may not know that.
+- **Quotes.** FM-242 says "Published budgets are only a general guideline." Check anything else put in UD's mouth
+  against the fact sheets.
+- **Hype.** Two hosts amazed by everything is the house style. If it oversells AI, that's worth a note when you share
+  it.
+
+## Share it {.unnumbered}
+
+NotebookLM can share the notebook or download the audio. Say it's made with AI when you share it. To do this with a
+real farmer's records, use the tool your institution approves, with names taken out. NotebookLM is on UD's list of
+generative AI services.

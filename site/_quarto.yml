@@ -7,7 +7,6 @@ project:
     - planner/
     - map/
     - play/
-    - podcast/
     - examples/
     - video/
 
@@ -47,7 +46,7 @@ website:
       - icon: headphones
         href: podcast.qmd
         text: " "
-        aria-label: "Podcast"
+        aria-label: "Make a podcast"
   page-footer:
     left: "NC State University Libraries · [Data Science Services](https://www.lib.ncsu.edu/staff/department/data-science-services)"
     right: "Content [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · Code MIT · The farm is made up for teaching"

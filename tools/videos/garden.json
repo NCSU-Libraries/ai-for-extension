@@ -1,0 +1,46 @@
+{
+ "name": "garden",
+ "site": "chatgpt",
+ "title": "<p class=\"k\">AI 101 for Extension · Working with Farm Data · part 2</p><h1>Plan a garden with AI</h1><p>ChatGPT, free and signed out, December 2, 2026. Your answer will differ from this one: check it the same way.</p>",
+ "steps": [
+  {
+   "anchor": "## Ask for the plan {#sec-garden-ask}",
+   "paste": "In a new chat, paste the garden prompt from part 2 of the guide.",
+   "writing": "ChatGPT writes its plan. We cut the wait.",
+   "checks": [
+    {
+     "find": [
+      "(april|march)[\\s\\S]{0,140}frost|frost[\\s\\S]{0,140}(april|march)",
+      "frost"
+     ],
+     "caption": "Check the frost date: which date, for which town, and from where? UD gives two: a 1 in 10 chance of a freeze after April 11 at Dover, and April 26 at Wilmington in its garden fact sheet.",
+     "ms": 6500
+    },
+    {
+     "find": [
+      "tomato[\\s\\S]{0,80}(apr|may)"
+     ],
+     "caption": "When does it put tomatoes out? UD's garden fact sheet puts tender plants out from May 10.",
+     "ms": 5200
+    },
+    {
+     "find": [
+      "north[\\s\\S]*south",
+      "legend"
+     ],
+     "caption": "Does the layout fit in 20 by 30 feet, with room to walk? Do the plant counts match the spacing?",
+     "ms": 5600
+    },
+    {
+     "find": [
+      "fall"
+     ],
+     "caption": "Did it plan a second round of lettuce for the fall?",
+     "ms": 4600
+    }
+   ]
+  }
+ ],
+ "end": "<p class=\"k\">The check</p><h1>Check the date, the town and the years behind any frost date.</h1><p>Whoever gives it to you. Part 2 of the guide has UD's dates.</p>",
+ "figcaption": "Part 2's garden prompt in ChatGPT (free, signed out) on December 2, 2026, with the guide's checks over its answer."
+}

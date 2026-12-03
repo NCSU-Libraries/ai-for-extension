@@ -202,6 +202,8 @@ be about {{< var ud-tomato.breakeven-paid >}} a pound.
 
 Same plot, same source, and answers from ${{< var ai-budget.chatgpt-left >}} to ${{< var ai-budget.gemini-left >}}. Every difference is an assumption you can name: how much
 sells, at what price, and whether her time and her equipment count.
+{{< include _vid-budget.md >}}
+
 :::
 
 UD's fact sheet on enterprise budgets (FM-242) says it plainly: "Published budgets are only a general guideline.
@@ -279,6 +281,8 @@ We tried the prompt on November 20. ChatGPT and Claude both used {{< var garden.
 article, and put tender plants out around {{< var garden.tender >}}. Copilot and Gemini both used
 {{< var garden.almanac >}}, the Almanac's 3 in 10 date. Copilot put tomatoes out from April 25, and Gemini from
 mid-April. A frost in late April can kill tomato transplants.
+{{< include _vid-garden.md >}}
+
 :::
 
 Frost dates also move. A 2022 UD article found that Delaware's frost-free season has grown by 27 days since 1895. On
@@ -354,6 +358,8 @@ sold, dropping her "maybe".
 
 With the rules, Gemini filled in corn, squash, kale and watermelons. It still couldn't subtract pounds from crates.
 Units are a rule worth adding too: "Count tomatoes in pounds."
+{{< include _vid-notes.md >}}
+
 :::
 
 ::: {.callout-warning}

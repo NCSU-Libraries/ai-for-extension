@@ -1,0 +1,72 @@
+{
+ "name": "notes",
+ "site": "gemini",
+ "title": "<p class=\"k\">AI 101 for Extension · Working with Farm Data · part 3</p><h1>From notes to records</h1><p>Gemini, free and signed out, December 2, 2026. Your answer will differ from this one: check it the same way.</p>",
+ "steps": [
+  {
+   "anchor": "## Turn a voice note into rows {#sec-notes-ask}",
+   "paste": "In a new chat, paste the voice-note prompt from part 3 of the guide.",
+   "writing": "Gemini turns the note into rows. We cut the wait.",
+   "checks": [
+    {
+     "find": [
+      "corn[\\s\\S]{0,40}dozen",
+      "corn"
+     ],
+     "caption": "Prices she didn't say: she gave none for corn or squash. Are those cells empty, or did a price appear?",
+     "ms": 5600
+    },
+    {
+     "find": [
+      "squash[\\s\\S]{0,40}pounds",
+      "squash"
+     ],
+     "caption": "Her guesses: how did it record \"maybe thirty-five\" squash sold?",
+     "ms": 4800
+    },
+    {
+     "find": [
+      "tomato[\\s\\S]{0,40}(pounds|lb)",
+      "tomato"
+     ],
+     "caption": "Units: she brought tomatoes in crates and sold them by the pound. What did it do with that?",
+     "ms": 5400
+    },
+    {
+     "find": [
+      "pantry|denise",
+      "fee"
+     ],
+     "caption": "Is everything else (the market fee, her nine hours, the pantry's offer) kept apart from the crops?",
+     "ms": 5400
+    }
+   ]
+  },
+  {
+   "anchor": "Different tools make different calls on 2, 3 and 4.",
+   "nth": 0,
+   "paste": "Then add the guide's rules, so the table comes out the same every time.",
+   "writing": "Gemini redoes the table. We cut the wait.",
+   "checks": [
+    {
+     "find": [
+      "corn[\\s\\S]{0,40}dozen",
+      "corn"
+     ],
+     "caption": "With the rules, took home is brought minus sold. Corn sold out, so nothing came home: check it says so.",
+     "ms": 5600
+    },
+    {
+     "find": [
+      "tomato[\\s\\S]{0,40}(pounds|lb)",
+      "tomato"
+     ],
+     "caption": "And the tomatoes: did the units line up this time? A rule like \"count tomatoes in pounds\" fixes it.",
+     "ms": 5400
+    }
+   ]
+  }
+ ],
+ "end": "<p class=\"k\">The check</p><h1>Use only the numbers she said.</h1><p>Then check what the AI added or left out. Part 3 of the guide has the five things to look for.</p>",
+ "figcaption": "Part 3's voice-note prompt and its rules follow-up in Gemini (free, signed out) on December 2, 2026, with the guide's checks over its answers."
+}

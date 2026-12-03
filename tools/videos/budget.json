@@ -1,0 +1,64 @@
+{
+ "name": "budget",
+ "site": "gemini",
+ "title": "<p class=\"k\">AI 101 for Extension · Working with Farm Data · part 1</p><h1>Budget a crop with AI</h1><p>Gemini, free and signed out, December 2, 2026. Your answer will differ from this one: check it the same way.</p>",
+ "steps": [
+  {
+   "anchor": "## Ask for the budget {#sec-budget-ask}",
+   "paste": "In a new chat, paste the budget prompt from part 1 of the guide.",
+   "writing": "Gemini writes its budget. We cut the wait.",
+   "checks": [
+    {
+     "find": [
+      "university of delaware|\\bUD\\b",
+      "source",
+      "estimate"
+     ],
+     "caption": "Where did each number come from? Did it say which are its own estimates? Can you open the source it names?",
+     "ms": 6000
+    },
+    {
+     "find": [
+      "(labor|labour)[\\s\\S]{0,160}hours",
+      "labor|labour",
+      "hours"
+     ],
+     "caption": "What's missing? Look for her own labor, the tiller and land, and the share of the crop that won't sell.",
+     "ms": 5800
+    },
+    {
+     "find": [
+      "break[- ]?even"
+     ],
+     "caption": "What if? At what price does she break even? UD's own budget breaks even at $3.95 a pound.",
+     "ms": 5200
+    }
+   ]
+  },
+  {
+   "anchor": "Then ask the AI about the gaps.",
+   "nth": 0,
+   "paste": "Then ask about her labor, with the guide's follow-up.",
+   "writing": "Gemini redoes the numbers. We cut the wait.",
+   "checks": [
+    {
+     "find": [
+      "\\d+\\s*hours",
+      "hours"
+     ],
+     "caption": "How many hours did it assume? UD's budget counts 225: 120 growing and 105 at market.",
+     "ms": 5200
+    },
+    {
+     "find": [
+      "break[- ]?even"
+     ],
+     "caption": "With her labor paid at $15 an hour, the break-even price climbs. UD's works out to about $10.98 a pound.",
+     "ms": 5800
+    }
+   ]
+  }
+ ],
+ "end": "<p class=\"k\">The check</p><h1>Every difference is an assumption you can name.</h1><p>How much sells, at what price, and whether her time and her equipment count. Part 1 of the guide has UD's budget, line by line.</p>",
+ "figcaption": "Part 1's budget prompt and its labor follow-up in Gemini (free, signed out) on December 2, 2026, with the guide's checks over its answers."
+}
